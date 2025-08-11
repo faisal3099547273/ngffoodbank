@@ -1,0 +1,31 @@
+<div class="container main-container">
+  <div class="row main-items">
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('settings::manage_settings')"> <a class="item" routerLink="general">
+      <img src="assets/images/settings.png" alt="Settings">
+      <h5>General Settings</h5>
+      </a> </div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('company_management')"> <a class="item" routerLink="../companies">
+      <img src="assets/images/company.png" alt="Reports">
+      <h5>Companies</h5>
+      </a> </div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('role_capabilities')"> <a class="item" routerLink="../role-capabilities">
+      <img src="assets/images/role-capabilities.png" alt="Reports">
+      <h5>Role Capabilities</h5>
+      </a> </div>
+ 
+
+   <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('location_management')">
+            <a class="item" routerLink="../locations">
+                <img style="max-width: 44px;" src="assets/images/location.png" alt="Locations">
+                <h5>Locations</h5>
+            </a>
+        </div>
+
+           <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('dashboard')"> 
+		<a class="item" routerLink="../wards" routerLinkActive="active">
+			<img src="assets/images/dashboard.png" alt="Dashboard">
+			<h5>Ward</h5>
+		</a> 
+	</div>
+   </div>
+</div>

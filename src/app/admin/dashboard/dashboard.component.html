@@ -1,0 +1,103 @@
+<div class="container main-container">
+  <div class="row dashboard-items">
+    <div class="col-lg-3 col-md-6 col-sm-6 col-12" *ngIf="authService.hasPermission('dashboard::total_receivers')">
+      <div class="item red" (click)="_navigate('receivers')">
+        <div class="content">
+          <img src="assets/images/receiver.png">
+          <h5>Total Clients</h5>
+        </div>
+        <h4 class="stats"> {{total_receivers}} </h4>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 col-sm-6 col-12" *ngIf="authService.hasPermission('dashboard::total_donation')">
+      <div class="item blue" (click)="_navigate('donation-parcels')">
+        <div class="content">
+          <img src="assets/images/parcel.png">
+          <h5>Total Donations <small>(Outgoing)</small></h5>
+        </div>
+        <h4 class="stats"> {{total_donation_outgoing}} </h4>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 col-sm-6 col-12" *ngIf="authService.hasPermission('dashboard::total_donor')">
+      <div class="item light-blue" (click)="_navigate('donors')">
+        <div class="content">
+          <img src="assets/images/donor.png">
+          <h5>Total Donors</h5>
+        </div>
+        <h4 class="stats"> {{total_donors}} </h4>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 col-sm-6 col-12" *ngIf="authService.hasPermission('dashboard::total_donation')">
+      <div class="item blue" (click)="_navigate('donations')">
+        <div class="content">
+          <img src="assets/images/donor.png">
+          <h5>Total Donations <small>(Incoming)</small></h5>
+        </div>
+        <h4 class="stats"> {{total_donations}} </h4>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 col-sm-6 col-12" *ngIf="authService.hasPermission('dashboard::total_volunteers')">
+      <div class="item purple" (click)="_navigate('staff')">
+        <div class="content">
+          <img src="assets/images/volunteers.png">
+          <h5>Total Volunteers</h5>
+        </div>
+        <h4 class="stats"> {{total_volunteers}} </h4>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 col-sm-6 col-12" *ngIf="authService.hasPermission('dashboard::total_referrals')">
+      <div class="item purple-blue" (click)="_navigate('referrers')">
+        <div class="content">
+          <img src="assets/images/referrer.png">
+          <h5>Total Referrers</h5>
+        </div>
+        <h4 class="stats"> {{total_referrals}} </h4>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 col-sm-6 col-12" *ngIf="authService.hasPermission('dashboard::total_employees')">
+      <div class="item red" (click)="_navigate('staff')">
+        <div class="content">
+          <img src="assets/images/receiver.png">
+          <h5>Total Employees</h5>
+        </div>
+        <h4 class="stats"> {{total_employees}} </h4>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 col-sm-6 col-12" *ngIf="authService.hasPermission('dashboard::total_users')">
+      <div class="item light-blue" (click)="_navigate('users')">
+        <div class="content">
+          <img src="assets/images/receiver.png">
+          <h5>Total Users</h5>
+        </div>
+        <h4 class="stats"> {{total_users}} </h4>
+      </div>
+    </div>
+  </div>
+  
+  
+  
+  <div class="row dashboard-graph">
+    <div class="col-md-6 col" style="display:none;">
+	  <div class="input-group input-inside" style="display:none;">
+		<input type="text"
+			   class="form-control"
+			   bsDaterangepicker
+			   (bsValueChange)="onDateRangeValueChange($event)"
+			   [bsConfig]="{ minMode : 'month', containerClass: 'theme-dark-blue',  adaptivePosition: true, showWeekNumbers: false, showPreviousMonth: true }">
+		<div class="input-group-append"> <span class="input-group-text"><i class="fa fa-calendar"></i></span></div>
+	  </div>
+      <div id="donation-received" style="width:100%; height:400px;"></div>
+    </div>
+    <div class="col-md-6 col" style="display:none;">
+	  <div class="input-group input-inside" style="display:none;">
+		<input type="text"
+			   class="form-control"
+			   bsDaterangepicker
+			   (bsValueChange)="onDateRangeValueChange($event)"
+			   [bsConfig]="{ minMode : 'month', containerClass: 'theme-dark-blue',  adaptivePosition: true, showWeekNumbers: false, showPreviousMonth: true }">
+		<div class="input-group-append"> <span class="input-group-text"><i class="fa fa-calendar"></i></span></div>
+	  </div>
+      <div id="donated-parcels" style="width:100%; height:400px;"></div>
+    </div>
+  </div>
+</div>

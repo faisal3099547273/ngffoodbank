@@ -1,0 +1,143 @@
+<div class="container main-container login-section signup">
+  <div class="content">
+    <h1><a [routerLink]="['../login']">
+	<ng-container *ngIf="logo_src != ''; else emptyLogoBlock">
+		<img src="{{logo_src}}" class="img-fluid">
+	  </ng-container>
+	  <ng-template #emptyLogoBlock>
+		{{company_settings.company_name}}
+	  </ng-template>
+	</a></h1>
+    <div class="card card-blue">
+      <div class="card-header text-center">Signup as Referrer</div>
+      <div class="card-body">
+		<form [formGroup]="registrationForm" (ngSubmit)="onSubmit(registrationForm)">
+			<div class="form-group">
+				<label for="firstName">First name<span>*</span></label>
+				<input formControlName="first_name" type="text" id="first_name" class="form-control" autofocus>
+				<span *ngIf="!fbc.first_name.valid && fbc.first_name.touched">The First name field is required.</span>
+			</div>
+			<div class="form-group">
+				<label for="lastName">Last name<span>*</span></label>
+				<input formControlName="last_name" type="text" id="lastName" class="form-control">
+				<span *ngIf="!fbc.last_name.valid && fbc.last_name.touched">The Last name field is required.</span>
+			</div>
+			<div class="form-group">
+				<label for="organization">Organisation Name<span>*</span></label>
+				<input formControlName="organization" type="text" id="organization" class="form-control">
+				<span *ngIf="!fbc.organization.valid && fbc.organization.touched">The Organisation name field is required.</span>
+			</div>
+			<div class="form-group">
+				<label for="organization_type">Organisation Type<span>*</span></label>
+				<select formControlName="organization_type" id="organization_type" class="form-control">
+				  <option value=""></option>
+				  <option value="Statutory">Statutory</option>
+				  <option value="Voluntary/Community">A Voluntary/Community Organisation</option>
+				</select>
+				<span *ngIf="!fbc.organization_type.valid && fbc.organization_type.touched">The Organisation type field is required.</span>
+			</div>
+			<div class="form-group">
+				<label for="phone">Contact Number<span>*</span></label>
+				<input formControlName="phone" type="text" id="phone" class="form-control">
+				<span *ngIf="fbc.phone.errors?.required && fbc.phone.touched">The Contact number field is required.</span>
+				<span *ngIf="fbc.phone.errors?.InvalidTelephone">Please enter a valid contact number.</span>
+			</div>
+			<div class="form-group">
+				<label for="inputEmail">Email address<span>*</span></label>
+				<input formControlName="email" type="email" id="inputEmail" class="form-control" readonly onfocus="$(this).removeAttr('readonly');">
+				<span *ngIf="fbc.email.errors?.required && fbc.email.touched">The Email field is required.</span>
+				<span *ngIf="fbc.email.errors?.email">Please enter a valid email address.</span>
+			</div>
+			<div class="form-group">
+				<label for="password">Password<span>*</span></label>
+				<input formControlName="password" type="password" id="password" class="form-control" readonly onfocus="$(this).removeAttr('readonly');">
+				<div class="form-control-feedback"> 
+					<span *ngIf="fbc.password.errors?.required && fbc.password.touched">The Password field is required.</span> 
+					<span *ngIf="fbc.password.errors?.minlength">The Password field must be at least 6 characters long.</span> 
+				</div>
+			</div>
+			<div class="form-group">
+				<label for="confirm_password">Confirm Password<span>*</span></label>
+				<input formControlName="confirm_password" type="password" id="confirm_password" class="form-control" readonly onfocus="$(this).removeAttr('readonly');">
+				<div class="form-control-feedback"> <span *ngIf="fbc.confirm_password.errors?.required && fbc.confirm_password.touched">The Confirm Password field is required.</span> <span *ngIf="registrationForm.errors?.NoPassswordMatch">Password & Confirm Password does not match.</span> </div>
+			</div>
+			<div class="form-group">
+				<label>
+					<input type="checkbox" formControlName="agreeToTerms" [(ngModel)]="agreeToTerms"  (change)="toggleTermsModal()"> I agree to the <a href="javascript:void(0)" data-toggle="modal" data-target="#agreeAndTerms" style="color: blue;">terms and conditions</a> 			</label>
+				<!-- Display an error message when the checkbox is not checked -->
+				<!-- <div *ngIf="registrationForm.get('agreeToTerms').hasError('agreeToTerms')" class="text-danger">
+				  You must agree to the 
+				</div> -->
+			  </div>
+			  <!-- <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#agreeAndTerms">Open Terms and Conditions</button> -->
+
+			  
+			<div class="form-actions">
+				<button type="submit" class="btn btn-success w-100" [disabled]="registrationForm.invalid"> Register</button>
+			</div>
+		</form>
+      </div>
+    </div>
+  </div>
+</div>
+<footer>
+  <div class="copyright"> &copy; 2023 INTELICLE LTD </div>
+</footer>
+<!-- Add the modal with an id and # reference -->
+
+<div id="agreeAndTerms" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+	  <div class="modal-content">
+		<div class="modal-header">
+		  <h5 class="modal-title" id="exampleModalLabel">Terms and Conditions</h5>
+		  <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+			<span aria-hidden="true">&times;</span>
+		  </button>
+		</div>
+		<div class="modal-body">
+			<h1>Client Referral Agreement</h1>
+
+			<!-- <h2>Purpose</h2>
+			<p>The purpose of this document is to outline the responsibilities and expectations of each party in the referral of clients to Luton Foodbank.</p>
+		
+			<h2>Responsibilities of Luton Foodbank are to:</h2>
+			<ul>
+				<li>Maintain an up-to-date list of distribution centres and their opening times on the website.</li>
+				<li>Provide up-to-date guidance about the referral process on its website in advance of an organization commencing referrals, and update this guidance as necessary.</li>
+				<li>Provide at least 4 weeks’ notice in the event that Luton Foodbank should have to end its service.</li>
+				<li>Keep any paper vouchers secure in transit, during processing and in storage.</li>
+				<li>Maintain a secure database of clients who have redeemed Luton Foodbank vouchers.</li>
+				<li>Luton Foodbank will not share any personal information about any clients referred, except with the express written permission of the client, unless there is reason to believe that the service may be being abused—in which case referrers may be contacted.</li>
+				<li>Notify the referrer of individuals who should not be given further Foodbank vouchers.</li>
+				<li>Provide assistance to referring agencies to resolve any problems with the referral process.</li>
+			</ul>
+		
+			<p>Luton Foodbank reserves the right to withdraw approved-referrer status from an organization if issues around the referral process cannot be resolved. Notification of this will be provided in writing (email acceptable).</p>
+		
+			<h2>Responsibilities of the Approved Referral agency are to:</h2>
+			<ul>
+				<li>Make an appropriate assessment of the client’s genuine emergency need and identify the nature of its root cause(s).</li>
+				<li>Either provide the client with appropriate information and support to help them address underlying problems or signpost/refer people to an appropriate advice/support agency where such help can be obtained.</li>
+				<li>Only use the website voucher with username and password provided, and not to share these with anyone.</li>
+				<li>Provide the client with a list of distribution points, drawing the client’s attention to the dates, times, and venues.</li>
+				<li>Instruct the client to take valid ID when collecting food parcels.</li>
+				<li>Not share any personal information about clients referred to Luton Foodbank with any individual or organization other than Luton Foodbank without the express written permission of the client.</li>
+				<li>Keep clients’ data secure and not pass on the electronic or printed voucher, whether completed or blank, to any other person or organization.</li>
+				<li>Notify Luton Foodbank of any issues about the referral process and help to resolve them.</li>
+				<li>Notify Luton Foodbank, in writing (email acceptable), if the organization wishes to cease being an approved referral agency.</li>
+			</ul>
+		
+			<p>This agreement has been updated to comply with the Data Protection Act (2018) which encompasses the 2016 Data Protection Regulation (GDPR). Under its terms, Luton Foodbank Ltd is the ‘controller’ of the clients’ data and the referral agency is a data ‘processor’ on its behalf. If any referral agency chooses to retain information regarding the clients they have referred to Luton Foodbank, then that agency becomes a data controller in its own right.</p>
+		
+			<p>Luton Foodbank has amended the food voucher to inform clients of their rights, and holds their data on the lawful basis of ‘legitimate interest’. Luton Foodbank may contact all referrers regarding any clients whose claims exceed the limit of five in any rolling year, as this could indicate an abuse of the service.</p>
+		
+			<h2>Acknowledgements</h2>
+			<p>We the undersigned, agree to abide by the above responsibilities and expectations.</p> -->
+		</div>
+		<div class="modal-footer">
+		  <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+		</div>
+	  </div>
+	</div>
+  </div>
+  

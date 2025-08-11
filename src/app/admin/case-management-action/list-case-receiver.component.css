@@ -1,0 +1,13 @@
+.modal-view .group:first-child .item:first-child, .modal-view .group:first-child .item:nth-child(2) {
+    border-top: 1px solid #707070;
+}
+
+.modal-view .item {
+    border: 1px solid #707070;
+    border-top: 0px;
+    margin-bottom: 0px;
+    background: transparent;
+    padding: 8px 15px;
+    flex: 0 0 50%;
+    max-width: 50%;
+}

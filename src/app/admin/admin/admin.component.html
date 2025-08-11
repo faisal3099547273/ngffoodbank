@@ -1,0 +1,807 @@
+<div class="container main-container">
+
+    <div class="row navbar-short-fields" >
+        <div class="text-end" style="margin-left: 55%;" *ngIf="this.authService.getWebSetting('shourt_field') == 0">
+        
+            <a class="btn btn-success" (click)="addNewReceiver()"> Add New Client</a>
+        
+
+        
+            <a class="btn btn-info" routerLink="receiver-check-in/in" style="width: 166px;">Check In</a>
+        
+
+        
+            <a class="btn btn-info" routerLink="receiver-check-in/checkout" style="width: 166px;">Check Out</a>
+        
+        <!-- <fieldset style="width: 100%;">
+            <nav class="navbar">
+                <div class="nav-container">
+                    <ul class="nav-links">
+                        <li><a class="btn btn-success" (click)="addNewReceiver()">
+                                Add New Client
+                            </a></li>
+                        <li>
+                            <a class="item" routerLink="receiver-check-in/in">
+                                <h6>Check In</h6>
+                            </a>
+
+                            
+                            <a class="item" (click)="checkinReceiver()">
+                                <h6>Check In</h6>
+                            </a> 
+                        </li>
+                        <li>
+                         <a class="item" routerLink="receiver-check-in/checkout">
+                                <h6>Check Out</h6>
+                            </a>
+                            </li>
+                    </ul>
+                </div>
+            </nav>
+        </fieldset> -->
+        </div>
+    </div>
+    <div class="modal" id="AddReceiverModal">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">Add Clientzz
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-section">
+                        <form [formGroup]="addReceiverForm" (ngSubmit)="onSubmit(addReceiverForm)">
+                            <div class="form-group">
+                                <div class="form-check-inline">
+                                    <label class="form-check-label">
+                                        <input type="radio" class="form-check-input" name="receiver_type"
+                                            formControlName="receiver_type" value="1" (change)="changeReferrerType(1)"
+                                            [checked]=true> Individual </label>
+                                </div>
+                                <div class="form-check-inline">
+                                    <label class="form-check-label">
+                                        <input type="radio" class="form-check-input" name="receiver_type"
+                                            formControlName="receiver_type" value="2" (change)="changeReferrerType(2)">
+                                        Organisation </label>
+                                </div>
+                            </div>
+                            <div class="form-group individual-referrers">
+                                <label for="referrer_id">Select Referrer</label>
+                                <select2 name="referrer_id" [data]="referrers" [value]="startValue" ngDefaultControl
+                                    formControlName="referrer_id"
+                                    (valueChanged)="selectedValue($event, 'referrer_id', addReceiverForm)"></select2>
+                                <span class="error"
+                                    *ngIf="!addReceiverForm.get('referrer_id').valid && addReceiverForm.get('referrer_id').touched">The
+                                    referrer is required</span>
+                            </div>
+                            <div class="form-group company-referrers" style="display:none;">
+                                <label for="company_referrer_id">Select Referrer</label>
+                                <select2 name="company_referrer_id" [data]="companyReferrers"
+                                    [value]="companyStartValue" ngDefaultControl formControlName="company_referrer_id"
+                                    (valueChanged)="selectedValue($event, 'company_referrer_id', addReceiverForm)">
+                                </select2>
+                                <span class="error"
+                                    *ngIf="!addReceiverForm.get('company_referrer_id').valid && addReceiverForm.get('company_referrer_id').touched">The
+                                    referrer is required</span>
+                            </div>
+                            <div class="form-actions d-flex">
+                                <button type="button" class="btn btn-success" (click)="addReceiver(1)"
+                                    [disabled]="!addReceiverForm.valid"> Proceed to add receiver</button>
+                                <button type="button" class="btn btn-success-invert" (click)="addReceiver(0)"
+                                    [disabled]="addReceiverForm.valid"> Add Client without referrer</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- <div class="modal" id="CheckinModel">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">Check-in Receiver {{ selectedReceiverName }}
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-section">
+                        <form id="checkinFormID" [formGroup]="CheckinReceiverForm">
+
+                            <div class="form-group">
+                                <div class="form-check-inline">
+                                    <label class="form-check-label">
+                                        <input type="radio" class="form-check-input" name="check_in_type"
+                                            formControlName="check_in_type" id="check_in_type_id" value="1"
+                                            (change)="changeCheckinType(1)" [checked]=true> Checked By ID </label>
+                                </div>
+                                <div class="form-check-inline">
+                                    <label class="form-check-label">
+                                        <input type="radio" class="form-check-input" name="check_in_type"
+                                            formControlName="check_in_type" value="2" (change)="changeCheckinType(2)">
+                                        Checked By Name </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group" *ngIf="checkinType == 1">
+                                <label for="location">Receiver ID</label>
+                                <input type="number" class="form-control" name="check_receiver_id"
+                                    id="check_receiver_id" formControlName="check_receiver_id">
+
+                            </div>
+                            <input type="hidden" class="form-control" name="check_receiver_name"
+                                id="check_receiver_name">
+
+                            <div class="form-group individual-referrers" *ngIf="checkinType == 2">
+                                <label for="receiver_id">Select Receiver</label>
+                                <select2 name="receiver_id" [data]="receiversData" ngDefaultControl
+                                    formControlName="receiver_id" (valueChanged)="checkinReciverName($event)"></select2>
+                            </div>
+                            <div class="form-group" *ngIf="reson == 1">
+                                <label for="location">Reason</label>
+                                <input type="text" class="form-control" name="reson" id="reson_ID"
+                                    formControlName="reson" oninput="validity.valid||(value='');">
+
+                            </div>
+                            <div class="form-group" *ngIf="showidadseen == 1">
+                                <div class="row">
+                                    <div class="col-12">
+                                        <label>Please confirm below which of the client information has been
+                                            seen</label>
+                                        <div class="form-check-inline">
+                                            <label class="form-check-label">
+                                                <input type="checkbox" class="form-check-input" name="id_seen"
+                                                    formControlName="id_seen" [value]="1" [checked]="seenID">
+                                                Customer id has been seen
+                                            </label>
+
+                                            <label class="form-check-label">
+                                                <input type="checkbox" class="form-check-input" name="address_seen"
+                                                    formControlName="address_seen" [value]="1" [checked]="seenAddress">
+                                                Customer Address has been seen
+                                            </label>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <button type="button" class="btn btn-primary" (click)="checkDetail()"
+                                    [disabled]="CheckinReceiverForm.invalid">Details</button>
+                                <button type="submit" (click)="showPaymentDetails(CheckinReceiverForm, 0)"
+                                    [disabled]="CheckinReceiverForm.invalid" class="btn btn-primary">Check in</button>
+                                <button style="display: none;" id="submitCheckinform" type="submit"
+                                    (click)="onSubmitCheckin(CheckinReceiverForm, 0)"
+                                    [disabled]="CheckinReceiverForm.invalid" class="btn btn-primary">Check in</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> -->
+    <div class="row main-items">
+        <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('dashboard')">
+            <a class="item" routerLink="dashboard" routerLinkActive="active">
+                <img src="assets/images/dashboard.png" alt="Dashboard">
+                <h5>Dashboard</h5>
+            </a>
+        </div>
+
+        <!-- <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('dashboard')"> 
+		<a class="item" routerLink="wards" routerLinkActive="active">
+			<img src="assets/images/dashboard.png" alt="Dashboard">
+			<h5>Ward</h5>
+		</a> 
+	</div> -->
+        <!-- <div class="col-lg-3 col-md-6"
+            *ngIf="authService.hasPermission('delivery_schedule_management') && authPcake != 'Schedule'">
+            <a class="item" routerLink="delivery-schedule">
+                <img src="assets/images/calander.png" alt="Delivery Schedule">
+                <h5>Delivery Schedule</h5>
+            </a>
+        </div> -->
+
+        <div class="col-lg-3 col-md-6"
+            *ngIf="authService.hasPermission('delivery_schedule_management') && authPcake == 'Schedule' && schedualepacke == 'order'">
+            <a class="item" routerLink="delivery-schedule">
+                <img src="assets/images/calander.png" alt="Delivery Schedule">
+                <h5>Delivery Schedule</h5>
+            </a>
+        </div>
+
+
+          <div class="col-lg-3 col-md-6"
+            *ngIf="authService.hasPermission('delivery_schedule_management') && authPcake == 'Full' && schedualepacke == 'order'">
+            <a class="item" routerLink="delivery-schedule">
+                <img src="assets/images/calander.png" alt="Delivery Schedule">
+                <h5>Delivery Schedule</h5>
+            </a>
+        </div>
+
+
+        <!-- <div class="col-lg-3 col-md-6"
+            *ngIf="authService.hasPermission('delivery_schedule_management') && authPcake == 'Schedule' && schedualepacke == 'time'"> -->
+                    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('delivery_schedule_management') && authPcake == 'Full' && schedualepacke == 'time'">
+            <a class="item" routerLink="receiver-check-in/in">
+                <img src="assets/images/calander.png" alt="Delivery Schedule">
+                <h5>Check In</h5>
+            </a>
+        </div>
+
+        <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('donation_parcel_management')">
+            <a class="item" routerLink="donation-parcels">
+                <img src="assets/images/parcel.png" alt="Food Parcels (Outgoing)">
+                <h5>Food Parcels <small>(Outgoing)</small></h5>
+            </a>
+        </div>
+        <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('donation_management')">
+            <a class="item" routerLink="donations">
+                <img src="assets/images/packets.png" alt="Food / Cash (Incoming)">
+                <h5>FREE Food / Cash <small>(Incoming)</small></h5>
+            </a>
+        </div>
+        <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('donor_management')">
+            <a class="item" routerLink="donors" routerLinkActive="active">
+                <img src="assets/images/donor.png" alt="Donor Details">
+                <h5>Donors</h5>
+            </a>
+        </div>
+        <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('receiver_management')">
+            <a class="item" routerLink="receivers">
+                <img src="assets/images/receiver.png" alt="Food Parcel Clients">
+                <h5>Clients</h5>
+            </a>
+        </div>
+        <div class="col-lg-3 col-md-6"
+            *ngIf="authService.hasPermission('delivery_schedule_management') && authPcake == 'Schedule' && schedualepacke == 'time'">
+            <a class="item" routerLink="case-management">
+                <img src="assets/images/case-management-black.png" alt="Food Parcel Case Management">
+                <h5>Case Management</h5>
+            </a>
+        </div>
+        <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('referrer_management')">
+            <a class="item" routerLink="referrers">
+                <img src="assets/images/referrer.png" alt="Referrer Organisations">
+                <h5>Referrers</h5>
+            </a>
+        </div>
+        <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('staff_management')"> <a class="item"
+                routerLink="staff" routerLinkActive="active">
+                <img src="assets/images/receiver.png" alt="Staff">
+                <h5>Staff</h5>
+            </a> </div>
+        <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('user_management')"> <a class="item"
+                routerLink="users">
+                <img src="assets/images/user-management.png" alt="User Management">
+                <h5>Users</h5>
+            </a> </div>
+        <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('category_management')">
+            <a class="item" routerLink="categories">
+                <img src="assets/images/category.png" alt="Categories">
+                <h5>Categories</h5>
+            </a>
+        </div>
+        <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('item_management')">
+            <a class="item" routerLink="items">
+                <img src="assets/images/items.png" alt="Items">
+                <h5>Items</h5>
+            </a>
+        </div>
+
+        <!-- <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('item_management')"> 
+		<a class="item" routerLink="items">
+			<img src="assets/images/items.png" alt="Items">
+			<h5>Categories</h5>
+		</a> 
+	</div> -->
+
+        <!-- <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('location_management')">
+            <a class="item" routerLink="locations">
+                <img style="max-width: 44px;" src="assets/images/location.png" alt="Locations">
+                <h5>Locations</h5>
+            </a>
+        </div> -->
+        <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('stock_management')">
+            <a class="item" routerLink="stock">
+                <img src="assets/images/items.png" alt="Stock Management">
+                <h5>Purchased Stock</h5>
+            </a>
+        </div>
+        <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('parcel_management')">
+            <a class="item" routerLink="parcels">
+                <img src="assets/images/parcel.png" alt="Parcels">
+                <h5>Parcels</h5>
+            </a>
+        </div>
+        <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('report_management')">
+            <a class="item" routerLink="reports">
+                <img src="assets/images/reports.png" alt="Reports">
+                <h5>Reports</h5>
+            </a>
+        </div>
+        <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('settings')">
+            <a class="item" routerLink="settings">
+                <img src="assets/images/settings.png" alt="Settings">
+                <h5>Settings</h5>
+            </a>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal" id="ReviewModel">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">Review
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="card" *ngIf="this.authService.getWebSetting('package') == 'Schedule'">
+
+                    <div class="card-body">
+
+                        <div>
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Date</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Action</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <ng-container *ngIf="reviewReceiver?.length;else emptyDRSMBlock">
+                                        <tr *ngFor="let row of reviewReceiver let i = index">
+                                            <td>{{row.receiver.id}}</td>
+                                            <td>{{row.created_at | date:'EEEE dd/MM/yyyy'}}</td>
+                                            <td>{{row.person.first_name + ' ' + row.person.last_name}}</td>
+                                            <td>{{row.person.email}}</td>
+                                            <td>
+                                                <div class="dropdown">
+                                                    <button class="btn btn-primary dropdown-toggle" type="button"
+                                                        data-toggle="dropdown" aria-haspopup="true"
+                                                        aria-expanded="false">Actions</button>
+                                                    <div class="dropdown-menu">
+                                                        <!-- <a class="dropdown-item" href="javascript:void(0);" title="View Receiver Detail" (click)="viewRecord(row.receiver.id)" *ngIf="authService.hasPermission('receiver_management::view_receiver')">View Client Detail</a> -->
+                                                        <a class="dropdown-item" href="javascript:void(0);"
+                                                            title="Action" (click)="addAction(row.id)">View / Add
+                                                            Action</a>
+                                                        <!-- <a class="dropdown-item" href="javascript:void(0);" title="Delete" (click)="deleteReceiverCheckin(receiver.id)">Delete</a> -->
+
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                        </tr>
+                                    </ng-container>
+                                    <ng-template #emptyDRSMBlock>
+                                        <tr>
+                                            <td colspan="4">No Record Found</td>
+                                        </tr>
+                                    </ng-template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal" id="ViewDetailModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">View Client Details
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <div class="modal-body modal-view" *ngIf="record_detail">
+                <div id="accordion" class="accordion md-accordion details">
+
+                </div>
+                <div id="accordion" class="accordion md-accordion details">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong>Personal Information:</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="details">
+                    <div class="group" *ngIf="record_detail.person">
+                        <!-- {{record_detail.registration_date | date:'mediumDate'}} -->
+                        <div class="item"><span class="heading">Registration Detail: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="register-sec">{{record_detail.registration_date | date:'mediumDate'}}</span>
+                        </div>
+
+                        <div class="item"><span class="heading">Name: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="first_name-field-sec">{{record_detail.person.title}}
+                            </span>{{record_detail.person.first_name}} {{record_detail.person.last_name}}</div>
+
+                        <div class="item"><span class="heading">Email: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="email-field-sec">{{record_detail.person.email}} </span></div>
+
+                        <div class="item"><span class="heading">phone: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="phone-field-sec">{{record_detail.person.phone}} </span></div>
+
+                        <div class="item address-field-sec" *ngIf="record_detail.person"><span class="heading">Address:
+                            </span></div>
+                        <div class="item address-field-sec" *ngIf="record_detail.person"><span
+                                class="heading"></span><span class="address-field-sec">{{record_detail.person.line1}}
+                                {{record_detail.person.line2}} </span></div>
+
+                        <div class="item gender-field-sec" *ngIf="record_detail.gender != null"><span
+                                class="heading">Gender: </span></div>
+                        <div class="item gender-field-sec" *ngIf="record_detail.gender != null"><span
+                                class="heading"></span><span class="gender-field-sec">{{record_detail.gender}}</span>
+                        </div>
+
+                        <div class="item "><span class="heading">Client ID: </span></div>
+                        <div class="item "><span class="heading"></span><span
+                                class="id-field-sec">{{record_detail.id}}</span></div>
+
+                        <div class="item" *ngIf="record_detail.type_name != ''"><span class="heading">Client
+                                Type:</span></div>
+                        <div class="item" *ngIf="record_detail.type_name != ''"><span class="heading"></span><span
+                                class="type-field-sec">{{record_detail.type_name ==
+                                'standered'?'Permanent':record_detail.type_name}}</span></div>
+
+                    </div>
+
+                </div>
+                <div id="accordion" class="accordion md-accordion details" *ngIf="record_detail.referrers?.length">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong>Referrer Details:</strong></span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="details">
+
+                    <div class="group" *ngIf="record_detail.referrers?.length">
+                        <div class="item"><span class="heading">Referred By: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="first_name-field-sec">{{record_detail.referrers[0].person.title}}
+                            </span>{{record_detail.referrers[0].person.first_name}}
+                            {{record_detail.referrers[0].person.last_name}}</div>
+
+                        <div class="item"><span class="heading"> Referrer Organisation: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="organisation-field-sec">{{record_detail.referrers[0].organization}}</span></div>
+
+                        <div class="item"><span class="heading">Email: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="email-field-sec">{{record_detail.referrers[0].person.email}} </span></div>
+
+                        <div class="item"><span class="heading">phone: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="title-field-sec">{{record_detail.referrers[0].person.phone}} </span></div>
+
+                        <div class="item"><span class="heading">Address: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="address-field-sec">{{record_detail.referrers[0].person.line1}}
+                                {{record_detail.referrers[0].person.line2}} </span></div>
+
+                        <div class="item service_start_time-field-sec"><span class="heading">Service Start: </span>
+                        </div>
+                        <div class="item service_start_time-field-sec"><span class="heading"></span><span
+                                class="service_start_time-field-sec">{{record_detail.referrers[0].pivot.service_start_time
+                                | date:'mediumDate'}} </span></div>
+
+                        <div class="item service_start_time-field-sec"><span class="heading">Service End: </span></div>
+                        <div class="item service_start_time-field-sec"><span class="heading"></span><span
+                                class="service_start_time-field-sec">{{record_detail.referrers[0].pivot.service_end_time
+                                | date:'mediumDate'}}</span></div>
+
+
+                        <div class="item referral_reason-field-sec"
+                            *ngIf="record_detail.referrers[0].pivot.referral_reason != ''"><span
+                                class="heading">Referral Reason:</span></div>
+                        <div class="item referral_reason-field-sec"
+                            *ngIf="record_detail.referrers[0].pivot.referral_reason != ''"><span
+                                class="heading"></span><span
+                                class="referral_reason-field-sec">{{record_detail.referrers[0].pivot.referral_reason}}</span>
+                        </div>
+
+
+                    </div>
+
+                </div>
+                <div id="accordion" class="accordion md-accordion details" *ngIf="record_detail.referrers?.length">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong>Client Details:</strong></span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row adults_male_female-field-sec">
+                    <div class="col-md-6">
+                        <label for="">Children in Household</label>
+                        <table class="adult-child-table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Age</th>
+                                    <th>Male</th>
+                                    <th>Female</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>0 – 4</td>
+                                    <td>{{record_detail.male_child_0_4}}</td>
+                                    <td>{{record_detail.female_child_0_4}}</td>
+                                </tr>
+
+                                <tr>
+                                    <td>5 – 11</td>
+                                    <td>{{record_detail.male_child_5_11}}</td>
+                                    <td>{{record_detail.female_child_5_11}}</td>
+                                </tr>
+
+                                <tr>
+                                    <td>12 – 16</td>
+                                    <td>{{record_detail.male_child_12_16}}</td>
+                                    <td>{{record_detail.female_child_12_16}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="">Adults in Household</label>
+
+                        <table class="adult-child-table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Age</th>
+                                    <th>Male</th>
+                                    <th>Female</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>17 – 24</td>
+                                    <td>{{record_detail.male_adult_17_24}}</td>
+                                    <td>{{record_detail.female_adult_17_24}}</td>
+                                </tr>
+                                <tr>
+                                    <td>25 – 64</td>
+                                    <td>{{record_detail.male_adult_25_64}}</td>
+                                    <td>{{record_detail.female_adult_25_64}}</td>
+                                </tr>
+                                <tr>
+                                    <td>65</td>
+                                    <td>{{record_detail.male_adult_65}}</td>
+                                    <td>{{record_detail.female_adult_65}}</td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="row  adults-field-sec" style="margin-bottom: 25px;">
+                    <div class="col-md-6">
+                        <label for="">Children in Household</label>
+                        <table class="adult-child-table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Age</th>
+                                    <th>Count</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>0 – 4</td>
+                                    <td>{{record_detail.child_0_4}}</td>
+
+                                </tr>
+
+                                <tr>
+                                    <td>5 – 11</td>
+                                    <td>{{record_detail.child_5_11}}</td>
+                                </tr>
+
+                                <tr>
+                                    <td>12 – 16</td>
+                                    <td>{{record_detail.child_12_16}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="">Adults in Household</label>
+
+                        <table class="adult-child-table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Age</th>
+                                    <th>Count</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>17 – 24</td>
+                                    <td>{{record_detail.adult_17_24}}</td>
+                                </tr>
+                                <tr>
+                                    <td>25 – 64</td>
+                                    <td>{{record_detail.adult_25_64}}</td>
+                                </tr>
+                                <tr>
+                                    <td>65</td>
+                                    <td>{{record_detail.adult_65}}</td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="details mb-0">
+
+                    <div class="group">
+                        <div class="item cooking_facility-field-sec" *ngIf="record_detail.cooking_facility != ''"><span
+                                class="heading">Cooking Facility: </span></div>
+                        <div class="item cooking_facility-field-sec" *ngIf="record_detail.cooking_facility != ''"><span
+                                class="heading"></span><span class="field-sec">{{record_detail.cooking_facility}}</span>
+                        </div>
+
+                        <div class="item ethnicity-field-sec" *ngIf="record_detail.ethnicity != ''"><span
+                                class="heading">Ethnicity: </span></div>
+                        <div class="item ethnicity-field-sec" *ngIf="record_detail.ethnicity != ''"><span
+                                class="heading"></span><span class="field-sec">{{record_detail.ethnicity}}</span></div>
+
+
+                        <div class="item baby_item-field-sec" *ngIf="record_detail.baby_item != ''"><span
+                                class="heading">Baby Items:</span></div>
+                        <div class="item baby_item-field-sec" *ngIf="record_detail.baby_item != ''"><span
+                                class="heading"></span><span class="field-sec">{{record_detail.baby_item}}</span></div>
+
+                        <div class="item baby_item-field-sec" *ngIf="record_detail.baby_item == 'formula'"><span
+                                class="heading">Formula name:</span></div>
+                        <div class="item baby_item-field-sec" *ngIf="record_detail.baby_item == 'formula'"><span
+                                class="heading"></span><span class="field-sec">{{record_detail.formula_name}}</span>
+                        </div>
+
+                        <div class="item incomesource-field-sec" *ngIf="record_detail.income_source != ''"><span
+                                class="heading">Main Resource Of Income:</span></div>
+                        <div class="item incomesource-field-sec" *ngIf="record_detail.income_source != ''"><span
+                                class="heading"></span><span
+                                class="referral_reason-field-sec">{{record_detail.income_source}}</span></div>
+
+                        <div class="item referralservice-field-sec" *ngIf="record_detail.referral_service != ''"><span
+                                class="heading">Referral Service:</span></div>
+                        <div class="item referralservice-field-sec" *ngIf="record_detail.referral_service != ''"><span
+                                class="heading"></span><span
+                                class="referral_reason-field-sec">{{record_detail.referral_service}}</span></div>
+
+
+                        <div class="item baby_item-field-sec" *ngIf="record_detail.baby_item == 'napies'"><span
+                                class="heading">Nappies Size:</span></div>
+                        <div class="item baby_item-field-sec" *ngIf="record_detail.baby_item == 'napies'"><span
+                                class="heading"></span><span class="field-sec">{{record_detail.napies_size}}</span>
+                        </div>
+
+                        <div class="item is_employed-field-sec" *ngIf="record_detail.is_employed != null"><span
+                                class="heading">Is anyone in the household employed? </span></div>
+                        <div class="item is_employed-field-sec" *ngIf="record_detail.is_employed != null"><span
+                                class="heading"></span><span class="field-sec"><ng-container
+                                    *ngIf="record_detail.is_employed == 1;else noHouseholdBlock">Yes</ng-container>
+                                <ng-template #noHouseholdBlock>No</ng-template> </span></div>
+
+                        <div class="item diet_items-field-sec"
+                            *ngIf="record_detail.receiver_type == 1 && record_detail.diet_items != ''"><span
+                                class="heading">Food Items for different ethnicity or diet:</span></div>
+                        <div class="item diet_items-field-sec"
+                            *ngIf="record_detail.receiver_type == 1 && record_detail.diet_items != ''"><span
+                                class="heading"></span><span class="field-sec">{{record_detail.diet_items}} </span>
+                        </div>
+
+                        <div class="item toiletries-field-sec"
+                            *ngIf="record_detail.receiver_type == 1 && record_detail.toiletries != ''"><span
+                                class="heading">Toiletries, Cleaning products:</span></div>
+                        <div class="item toiletries-field-sec"
+                            *ngIf="record_detail.receiver_type == 1 && record_detail.toiletries != ''"><span
+                                class="heading"></span><span class="field-sec">{{ record_detail.toiletries }}</span>
+                        </div>
+
+
+                        <div class="item notes-field-sec" *ngIf="record_detail.notes != ''"><span
+                                class="heading">Internal Notes:</span></div>
+                        <div class="item notes-field-sec" *ngIf="record_detail.notes != ''"><span
+                                class="heading"></span><span class="field-sec">{{record_detail.notes}}</span></div>
+
+                        <div class="item notesforcompany-field-sec" *ngIf="record_detail.notesforcompany != ''"><span
+                                class="heading">Referral Notes:</span></div>
+                        <div class="item notesforcompany-field-sec" *ngIf="record_detail.notesforcompany != ''"><span
+                                class="heading"></span><span class="field-sec">{{record_detail.notesforcompany}}</span>
+                        </div>
+
+                        <div class="item spoken_languages-field-sec" *ngIf="record_detail.spoken_languages != ''"><span
+                                class="heading">Spoken Languages: </span></div>
+                        <div class="item spoken_languages-field-sec" *ngIf="record_detail.spoken_languages != ''"><span
+                                class="heading"></span><span class="field-sec">{{record_detail.spoken_languages}}</span>
+                        </div>
+
+                        <div class="item allergies-field-sec" *ngIf="record_detail.allergies != ''"><span
+                                class="heading">Allergies (subject to availability):</span></div>
+                        <div class="item allergies-field-sec" *ngIf="record_detail.allergies != ''"><span
+                                class="heading"></span><span class="field-sec">{{record_detail.allergies}}</span></div>
+
+
+                        <div class="item pet-field-sec" *ngIf="record_detail.pet_number != ''"><span class="heading">No.
+                                of pets: </span></div>
+                        <div class="ite  pet-field-sec" *ngIf="record_detail.pet_number != ''"><span
+                                class="heading"></span><span class="field-sec">{{record_detail.pet_number}}</span></div>
+
+                        <div class="item pet-field-sec" *ngIf="record_detail.pet_name != ''"><span class="heading">Pet
+                                type: </span></div>
+                        <div class="ite  pet-field-sec" *ngIf="record_detail.pet_name != ''"><span
+                                class="heading"></span><span class="field-sec">{{record_detail.pet_name}}</span></div>
+
+
+
+                    </div>
+
+                </div>
+
+                <div id="accordion" class="accordion md-accordion details" style="margin-top: 25px;">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong>Additional Details:</strong></span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="details">
+
+                    <div class="group">
+                        <div class="item confirm_referral_information-field-sec"><span class="heading">Please check to
+                                confirm that the customer is made aware that the information given will be used by the
+                                foodbank as per GDPR: </span></div>
+                        <div class="item confirm_referral_information-field-sec"><span class="heading"></span><span
+                                class="field-sec">{{record_detail.confirm_referral_information? 'Checked' :
+                                'Unchecked'}}</span></div>
+
+                        <div class="item id_seen-field-sec"><span class="heading">Customer id has been seen: </span>
+                        </div>
+                        <div class="item id_seenfield-sec"><span class="heading"></span><span
+                                class="field-sec">{{record_detail.id_seen == 1? 'Yes' : 'No'}}</span></div>
+
+                        <div class="item address_seen-field-sec"><span class="heading">Customer address has been seen:
+                            </span></div>
+                        <div class="item address_seenfield-sec"><span class="heading"></span><span
+                                class="field-sec">{{record_detail.address_seen == 1? 'Yes' : 'No'}}</span></div>
+
+                        <div class="item deliver_friday-field-sec"><span class="heading">The client made aware that
+                                deliveries are made on Friday checkbox:</span></div>
+                        <div class="item deliver_friday-field-sec"><span class="heading"></span><span
+                                class="field-sec">{{record_detail.deliver_friday? 'Checked' : 'Unchecked'}}</span></div>
+
+                        <div class="item delivery_required-field-sec"><span class="heading">Delivery Required:</span>
+                        </div>
+                        <div class="item delivery_required-field-sec"><span class="heading"></span><span
+                                class="field-sec"><ng-container
+                                    *ngIf="record_detail.delivery_required == 1;else noDeliveryBlock">Yes</ng-container>
+                                <ng-template #noDeliveryBlock>No</ng-template> </span></div>
+                    </div>
+
+                </div>
+
+
+                <div class="d-flex justify-content-end" style="margin-top: 20Px;">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">close</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

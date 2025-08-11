@@ -1,0 +1,130 @@
+<div class="breadcrumb-section">
+    <div class="container">
+        <h4>Client Reports</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a [routerLink]="['../../']">Home</a></li>
+                <li class="breadcrumb-item"><a [routerLink]="['../']">All Reports</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Client Reports</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<div class="container main-container">
+    <div class="card card-blue mb20">
+        <div class="card-header"> Search Filters </div>
+        <form [formGroup]="searchReceiverForm" id="searchReceiverForm">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>First Name</label>
+                        <input formControlName="first_name" type="text" id="first_name" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Last Name</label>
+                        <input formControlName="last_name" type="text" id="last_name" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Phone</label>
+                        <input formControlName="phone" type="text" id="phone" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Email</label>
+                        <input formControlName="email" type="text" id="email" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Postcode</label>
+                        <input formControlName="postcode" type="text" id="postcode" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>City</label>
+                        <input formControlName="city" type="text" id="city" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group d-none">
+                        <label>Cooking Facility</label>
+                        <select formControlName="cooking_facility" id="cooking_facility" class="form-control">
+						  <option value="">Please select</option>
+						  <option value="microwave">Microwave</option>
+						  <option value="oven">Oven</option>
+						  <option value="hob">Hob</option>
+						  <option value="none">None</option>
+						</select>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Service Start Date</label>
+                        <input formControlName="from_date" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false }" bsDatepicker readonly placeholder="DD-MM-YYYY" id="from_date" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Service End Date</label>
+                        <input formControlName="to_date" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false }" bsDatepicker readonly placeholder="DD-MM-YYYY" id="to_date" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Referrer</label>
+                        <select2 name="referrer_id" [data]="referrers" [value]="startValue" ngDefaultControl formControlName="referrer_id" (valueChanged)="selectedValue($event, 'referrer_id', searchReceiverForm)"></select2>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Client Status</label>
+                        <select formControlName="status" id="status" class="form-control">
+                        <option value="">All</option>
+                        <option value="0">Pending</option>
+                        <option value="1">Active</option>
+                        <option value="2">Inactive</option>
+                      </select>
+                    </div>
+                    <div class="col-md-12 report-btn-group">
+                        <button type="button" class="btn btn-success btn-expand" (click)="listAllReceiver(0)"><i class=" fa fa-search"></i> Search</button>
+                        <button type="button" class="btn btn-danger btn-expand" (click)="clearSearch()"><i class=" fa fa-times"></i> Clear Search</button>
+                        <button type="button" class="btn btn-success btn-expand float-left" (click)="exportReceiver()"><i class=" fa fa-download"></i> Export </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table theme-table">
+            <thead>
+                <tr>
+                    <th class="sm-show">Name</th>
+                    <th>Email / Phone</th>
+                    <th>Postcode</th>
+                    <th>Other Information</th>
+                    <th>Referrer Details</th>
+                    <th>Parcel Rec.</th>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngIf="receivers.length>0;else emptyBlock">
+                    <tr *ngFor="let receiver of receivers">
+                        <td class="sm-show">{{receiver.person.first_name}} {{receiver.person.last_name}}
+                            <ng-container *ngIf="receiver.receiver_type == 2 && receiver.organization !== ''"><br>({{receiver.organization}})</ng-container>
+                        </td>
+                        <td class="sm-show">
+                            <div *ngIf="receiver.person.email!=''"> <a href="mailto:{{receiver.person.email}}"><i class="fa fa-envelope"></i> {{receiver.person.email}}</a> </div>
+                            <div *ngIf="receiver.person.phone!=''"> <a href="tel:{{receiver.person.phone}}"><i class="fa fa-phone"></i> {{receiver.person.phone}}<span *ngIf="receiver.person.is_referrer_number == '1'" class="red">*</span></a> </div>
+                        </td>
+                        <td>{{receiver.person.postcode}}</td>
+                        <td>
+                            {{receiver.adult_17_24 + receiver.adult_25_64 + receiver.adult_65}} Adults and {{receiver.child_0_4 + receiver.child_5_11 + receiver.child_12_16}} Children
+                        </td>
+                        <td>
+                            <ng-container *ngIf="receiver.referrers.length>0;else emptyReferrerBlock">
+                                <div>Name: {{receiver.referrers[0].person.first_name}} {{receiver.referrers[0].person.last_name}}</div>
+                                <div>Service Start: {{receiver.referrers[0].pivot.service_start_time | date:'dd/MM/yyyy'}}</div>
+                                <div>Service End: {{receiver.referrers[0].pivot.service_end_time | date:'dd/MM/yyyy'}}</div>
+                            </ng-container>
+                            <ng-template #emptyReferrerBlock>N/A</ng-template>
+                        </td>
+                        <td>{{receiver.total_parcel_received_count + receiver.total_parcels}}</td>
+                    </tr>
+                </ng-container>
+                <ng-template #emptyBlock>
+                    <tr>
+						<td colspan="7">No Record Found</td>
+                    </tr>
+				</ng-template>
+            </tbody>
+        </table>
+        <p *ngIf="receivers?.length">Showing {{from_page}} to {{to_page}} of {{total_item}} entries</p>
+        <pagination [totalItems]="total_item" [maxSize]="7" [itemsPerPage]="item_per_page" (pageChanged)="setPage($event)"></pagination>
+    </div>
+</div>

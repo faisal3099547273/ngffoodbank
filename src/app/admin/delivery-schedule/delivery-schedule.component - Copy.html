@@ -1,0 +1,713 @@
+<div class="breadcrumb-section">
+    <div class="container">
+        <h4>Delivery Schedule</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a (click)="router.navigateByUrl('admin')">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Delivery Schedule</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<div class="container main-container schedule-section">
+    <div class="row" *ngIf="role_id !== 6">
+        <div class="col-lg-9 col-md-9 col-12 mt-4 mb-2" *ngIf="ndRecordsCount !== ''">
+            Week Deliveries Count: {{ndRecordsCount}}
+        </div>
+        <div class="col-lg-3 col-md-3 col-12 text-right search-section mt-3 mb-3">
+            <div class="input-group md-form form-sm form-2">
+                <input type="text" [(ngModel)]="searchTerm" id="searchTerm" class="form-control" placeholder="Search" aria-label="Search">
+                <div class="input-group-append"> <span class="input-group-text red lighten-3" (click)="listDeliveryScheduleUsers(0)"><i class="fas fa-search text-grey"
+                aria-hidden="true"></i></span> </div>
+            </div>
+        </div>
+    </div>
+    <div class="row" id="DateFilter">
+        <div class="col-lg-2 col-md-12 col-6">
+            <form [formGroup]="dateForm">
+                <input type="hidden" formControlName="selected_date" id="selected_date" (click)="selectDate('date', $event)">
+                <div class="date-btn">
+                    <input formControlName="calendar_date" [bsConfig]="{adaptivePosition: true, containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false}" bsDatepicker readonly placeholder="DD-MM-YYYY" class="form-control" (ngModelChange)="selectDate($event, 'calendar')">
+                    <button class="btn btn-info btn-sm btn-date">View Calendar <i class="fa fa-calendar"></i></button>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-1 col-md-2 col-6 btn-today">
+            <button class="btn btn-info btn-sm active">Today</button>
+        </div>
+        <div class="col-lg-9 col-md-10 col-12" id="DateCarousel">
+            <div class="owl-carousel date-carousel"> </div>
+        </div>
+    </div>
+    <ul class="nav nav-tabs nav-justified">
+        <li class="nav-item" *ngIf="authService.hasPermission('delivery_schedule_management::need_scheduling')"> <a [className]="activeTab == 'need-schedule'? 'nav-link active' : 'nav-link'" data-toggle="tab" href="#NeedSchedulling" (click)="listAllNSRecords();">Needs Scheduling</a> </li>
+        <li class="nav-item" *ngIf="authService.hasPermission('delivery_schedule_management::packing')"> <a [className]="activeTab == 'todo'? 'nav-link active' : 'nav-link'" data-toggle="tab" href="#ToDo" (click)="listAllTodoRecords();">Packing</a> </li>
+        <li class="nav-item" *ngIf="authService.hasPermission('delivery_schedule_management::needs_to_be_delivered')"> <a [className]="activeTab == 'need-delivery'? 'nav-link active' : 'nav-link'" data-toggle="tab" href="#NeedDevlivery" (click)="listAllNDRecords();">Needs To Be Delivered</a> </li>
+        <li class="nav-item" *ngIf="authService.hasPermission('delivery_schedule_management::delivered')"> <a [className]="activeTab == 'delivered'? 'nav-link active' : 'nav-link'" data-toggle="tab" href="#Delivered" (click)="listAllDeliveredRecords();">Delivered</a> </li>
+        <li class="nav-item" *ngIf="authService.hasPermission('delivery_schedule_management::not_delivered')"> <a [className]="activeTab == 'rollover'? 'nav-link active' : 'nav-link'" data-toggle="tab" href="#Rollover" (click)="listAllRolloverRecords();">Not Delivered</a> </li>
+    </ul>
+    <div class="tab-content">
+        <div id="ToDo" [className]="activeTab == 'todo'? 'tab-pane active' : 'tab-pane fade'" *ngIf="authService.hasPermission('delivery_schedule_management::packing')">
+            <button type="button" (click)="printRecords('todo')" class="btn btn-sm btn-success float-right" *ngIf="todoRecords && todoRecords.length"><i class="fa fa-print"></i> Print All Records</button>
+            <div class="table-responsive">
+                <table class="table theme-table">
+                    <thead>
+                        <tr>
+                            <th class="sm-show">Name</th>
+                            <th>Referral Dates</th>
+                            <th>Last Delivery</th>
+                            <th>Parcels Received</th>
+                            <th>Other Information</th>
+                            <th>Schedule Date</th>
+                            <th class="sm-show">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container *ngIf="todoRecords && todoRecords.length;else emptyTodoBlock">
+                            <tr *ngFor="let record of todoRecords">
+                                <td class="sm-show">{{record.receiver_referrer.receiver.person.first_name}} {{record.receiver_referrer.receiver.person.last_name}}</td>
+                                <td>
+                                    <ng-container>{{record.receiver_referrer.service_start_time | date:'dd/MM/yyyy' }} to {{record.receiver_referrer.service_end_time | date:'dd/MM/yyyy' }}</ng-container>
+                                </td>
+                                <td>
+                                    <ng-container *ngIf="record.receiver_referrer.receiver.received_parcel_max;else todoReceivedParcelMax">{{record.receiver_referrer.receiver.received_parcel_max.delivery_date | date:'dd/MM/yyyy'}}</ng-container>
+                                    <ng-template #todoReceivedParcelMax>-</ng-template>
+                                </td>
+                                <td>
+                                    <ng-container>{{record.receiver_referrer.receiver.received_parcel.length}}</ng-container>
+                                </td>
+                                <td>
+                                    {{record.receiver_referrer.receiver.adult_17_24 + record.receiver_referrer.receiver.adult_25_64 + record.receiver_referrer.receiver.adult_65}} Adults and {{record.receiver_referrer.receiver.child_0_4 + record.receiver_referrer.receiver.child_5_11 + record.receiver_referrer.receiver.child_12_16}}
+                                    Children
+                                </td>
+                                <td>{{ record.schedule_date | date:'dd/MM/yyyy' }}</td>
+                                <td class="sm-show wrap-text">
+                                    <button type="button" class="btn btn-sm btn-info" (click)="viewReceiver(record.receiver_referrer.receiver.id)" *ngIf="authService.hasPermission('receiver_management::view_receiver')" title="View Receiver Detail"><i class=" fa fa-user"></i></button>
+                                    <a (click)="listReceiverSchedule(record.receiver_referrer_id, false)" class="btn btn-sm btn-success" title="Schedule Dates"><i class="fa fa-calendar-alt"></i></a>
+                                    <a title="Create Parcel" [routerLink]="['../donation-parcels/add/'+record.receiver_referrer.receiver_id]" [queryParams]="{schedule: record.id, date: record.schedule_date}" class="btn btn-sm btn-warning"><i class="fa fa-box"></i></a>
+                                </td>
+                            </tr>
+                        </ng-container>
+                        <ng-template #emptyTodoBlock>
+                            <tr>
+                                <td colspan="7">No Record Found</td>
+                            </tr>
+                        </ng-template>
+                    </tbody>
+                </table>
+                <!-- <p *ngIf="todoRecords?.length">Showing {{from_page}} to {{to_page}} of {{total_item}} entries</p> -->
+                <pagination [totalItems]="todo_total_item" [maxSize]="7" [itemsPerPage]="todo_item_per_page" (pageChanged)="todoSetPage($event)"></pagination>
+            </div>
+        </div>
+
+        <div id="NeedDevlivery" [className]="activeTab == 'need-delivery'? 'tab-pane active' : 'tab-pane fade'" *ngIf="authService.hasPermission('delivery_schedule_management::needs_to_be_delivered')">
+            <button type="button" (click)="printRecords('need-delivery')" class="btn btn-sm btn-success float-right" *ngIf="ndRecords.length"><i class="fa fa-print"></i> Print All Records</button>
+            <div class="table-responsive col-3-responsive">
+                <table class="table theme-table">
+                    <thead>
+                        <tr>
+                            <th class="sm-show">Name</th>
+                            <th class="sm-show">Address</th>
+                            <th>No. of boxes</th>
+                            <th>Delivery Type</th>
+                            <!-- <th>Referral Dates</th>
+              <th>Last Delivery</th>
+              <th>Parcels Received</th>
+              <th>Other Information</th> -->
+                            <th>Schedule Date</th>
+                            <th>Status</th>
+                            <th class="sm-show">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container *ngIf="ndRecords.length;else emptyNDBlock">
+                            <tr *ngFor="let record of ndRecords">
+                                <td class="sm-show">{{record.parcel_receiver.receiver.person.first_name}} {{record.parcel_receiver.receiver.person.last_name}}</td>
+                                <td class="sm-show">{{record.parcel_receiver.receiver.person.line1+' '+record.parcel_receiver.receiver.person.line2+', '+record.parcel_receiver.receiver.person.city+' - '+record.parcel_receiver.receiver.person.postcode}}</td>
+                                <td>{{record.parcel_receiver.bag_qty}}</td>
+                                <td>
+                                    {{record.parcel_receiver.type | titlecase}}
+                                    <ng-container *ngIf="record.parcel_receiver.type == 'delivery' && record.parcel_receiver.parcel_carrier">
+                                        <br />Assigned To: {{record.parcel_receiver.parcel_carrier.person.first_name+' '+record.parcel_receiver.parcel_carrier.person.last_name}}
+                                    </ng-container>
+                                </td>
+                                <!-- <td>
+                    <ng-container *ngIf="record.receiver_referrer;else ndNoServiceTimeFound">
+                      {{record.receiver_referrer.service_start_time | date:'dd/MM/yyyy' }} to {{record.receiver_referrer.service_end_time | date:'dd/MM/yyyy' }}
+                    </ng-container>
+                    <ng-template #ndNoServiceTimeFound>N/A</ng-template>
+                </td>    
+                <td>
+                  <ng-container *ngIf="record.parcel_receiver.receiver.received_parcel_max;else ndReceivedParcelMax">{{record.parcel_receiver.receiver.received_parcel_max.delivery_date | date:'dd/MM/yyyy'}}</ng-container>
+                  <ng-template #ndReceivedParcelMax>-</ng-template>
+                </td>
+                <td><ng-container>{{record.parcel_receiver.receiver.received_parcel.length}}</ng-container></td>
+                 
+                <td>
+                    {{record.parcel_receiver.receiver.adult_17_24 + record.parcel_receiver.receiver.adult_25_64 + record.parcel_receiver.receiver.adult_65}} Adults and 
+                    {{record.parcel_receiver.receiver.child_0_4 + record.parcel_receiver.receiver.child_5_11 + record.parcel_receiver.receiver.child_12_16}} Children
+                </td>-->
+                                <td>{{ record.schedule_date | date:'dd/MM/yyyy' }}</td>
+                                <td>
+                                    <select class="form-control sm" (change)="changeDonationStatus(record.parcel_receiver.id, $event, record.parcel_receiver.type, 'listAllNDRecords');" [attr.data-selected-value]="record.parcel_receiver.status" [value]='record.parcel_receiver.status' [disabled]="record.parcel_receiver.status == '3'">
+                      <option *ngFor="let status of donation_status" [value]="status.id">{{status.name}}</option>
+                    </select>
+                                </td>
+                                <td class="sm-show wrap-text">
+                                    <button *ngIf="record.parcel_receiver.type == 'delivery' && role_id !== 6" type="button" title="Assign Parcel carrier" (click)="AssignCarrier(record.parcel_receiver)" class="btn btn-sm btn-info"><i class="fa fa-shuttle-van"></i></button>
+                                    <button type="button" title="Schedule Dates" (click)="listReceiverSchedule(record.receiver_referrer_id, false)" class="btn btn-sm btn-success" *ngIf="record.receiver_referrer_id>0"><i class="fa fa-calendar-alt"></i></button>
+                                    <button type="button" class="btn btn-sm btn-info" (click)="viewReceiver(record.parcel_receiver.receiver.id)" *ngIf="authService.hasPermission('receiver_management::view_receiver')" title="View Receiver Detail"><i class=" fa fa-user"></i></button>
+                                    <button type="button" title="Print Invoice" (click)="printParcelReceipt(record.parcel_receiver.id)" class="btn btn-sm btn-warning" *ngIf="record.parcel_receiver.status != '3'"><i class="fa fa-print"></i></button>
+                                    <button type="button" title="Edit" (click)="editDonationItem(record.parcel_receiver.id)" class="btn btn-sm btn-success" *ngIf="record.parcel_receiver.parcel_status === '0'"><i class="fa fa-pencil-alt"></i></button>
+                                    <button type="button" class="btn btn-sm btn-info" (click)="viewParcelDetail(record.parcel_receiver.id)"><i class=" fa fa-eye"></i></button>
+                                    <button type="button" title="Delete" (click)="deleteDonationItem(record.parcel_receiver.id, record.parcel_receiver.status)" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        </ng-container>
+                        <ng-template #emptyNDBlock>
+                            <tr>
+                                <td colspan="8">No Record Found</td>
+                            </tr>
+                        </ng-template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="Delivered" [className]="activeTab == 'delivered'? 'tab-pane active' : 'tab-pane fade'" *ngIf="authService.hasPermission('delivery_schedule_management::delivered')">
+            <div class="table-responsive">
+                <table class="table theme-table">
+                    <thead>
+                        <tr>
+                            <th class="sm-show">Name</th>
+                            <th>Referral Dates</th>
+                            <th>Last Delivery</th>
+                            <th>Parcels Received</th>
+                            <th>Other Information</th>
+                            <th>Schedule Date</th>
+                            <th class="sm-show">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container *ngIf="dRecords.length;else emptyDBlock">
+                            <tr *ngFor="let record of dRecords">
+                                <td class="sm-show">{{record.parcel_receiver.receiver.person.first_name}} {{record.parcel_receiver.receiver.person.last_name}}</td>
+                                <td>
+                                    <ng-container *ngIf="record.receiver_referrer;else noServiceTimeFound">
+                                        {{record.receiver_referrer.service_start_time | date:'dd/MM/yyyy' }} to {{record.receiver_referrer.service_end_time | date:'dd/MM/yyyy' }}
+                                    </ng-container>
+                                    <ng-template #noServiceTimeFound>N/A</ng-template>
+                                </td>
+                                <td>
+                                    <ng-container *ngIf="record.parcel_receiver.receiver.received_parcel_max;else dReceivedParcelMax">{{record.parcel_receiver.receiver.received_parcel_max.delivery_date | date:'dd/MM/yyyy'}}</ng-container>
+                                    <ng-template #dReceivedParcelMax>-</ng-template>
+                                </td>
+                                <td>
+                                    <ng-container>{{record.parcel_receiver.receiver.received_parcel.length}}</ng-container>
+                                </td>
+                                <td>
+                                    {{record.parcel_receiver.receiver.adult_17_24 + record.parcel_receiver.receiver.adult_25_64 + record.parcel_receiver.receiver.adult_65}} Adults and {{record.parcel_receiver.receiver.child_0_4 + record.parcel_receiver.receiver.child_5_11 + record.parcel_receiver.receiver.child_12_16}}
+                                    Children
+                                </td>
+                                <td>{{ record.schedule_date | date:'dd/MM/yyyy' }}</td>
+                                <!-- <td>
+                    <select class="form-control sm" (change)="changeDonationStatus(record.parcel_receiver.id, $event, record.parcel_receiver.type, 'listAllDeliveredRecords');" [attr.data-selected-value]="record.parcel_receiver.status" [value]='record.parcel_receiver.status' [disabled]="record.parcel_receiver.status == '1'">
+                      <option *ngFor="let status of donation_status" [value]="status.id">{{status.name}}</option>
+                    </select>
+                </td>-->
+                                <td class="sm-show wrap-text">
+                                    <button type="button" title="Schedule Dates" (click)="listReceiverSchedule(record.receiver_referrer_id, false)" class="btn btn-sm btn-success" *ngIf="record.receiver_referrer_id>0"><i class="fa fa-calendar-alt"></i></button>
+                                    <button type="button" class="btn btn-sm btn-info" (click)="viewReceiver(record.parcel_receiver.receiver.id)" *ngIf="authService.hasPermission('receiver_management::view_receiver')" title="View Receiver Detail"><i class=" fa fa-user"></i></button>
+                                    <button type="button" title="Print Invoice" (click)="printParcelReceipt(record.parcel_receiver.id)" class="btn btn-sm btn-warning" *ngIf="record.parcel_receiver.status != '3'"><i class="fa fa-print"></i></button>
+                                    <button type="button" title="Edit" (click)="editDonationItem(record.parcel_receiver.id)" class="btn btn-sm btn-success" *ngIf="record.parcel_receiver.parcel_status === '0'"><i class="fa fa-pencil-alt"></i></button>
+                                    <button type="button" class="btn btn-sm btn-info" (click)="viewParcelDetail(record.parcel_receiver.id)"><i class=" fa fa-eye"></i></button>
+                                </td>
+                            </tr>
+                        </ng-container>
+                        <ng-template #emptyDBlock>
+                            <tr>
+                                <td colspan="8">No Record Found</td>
+                            </tr>
+                        </ng-template>
+                    </tbody>
+                </table>
+                <pagination [totalItems]="d_total_item" [maxSize]="7" [itemsPerPage]="d_item_per_page" (pageChanged)="deliveredSetPage($event)"></pagination>
+            </div>
+        </div>
+
+        <div id="Rollover" [className]="activeTab == 'rollover'? 'tab-pane active' : 'tab-pane fade'" *ngIf="authService.hasPermission('delivery_schedule_management::not_delivered')">
+            <div class="table-responsive">
+                <table class="table theme-table">
+                    <thead>
+                        <tr>
+                            <th class="sm-show">Name</th>
+                            <th>Referral Dates</th>
+                            <th>Last Delivery</th>
+                            <th>Schedule Date</th>
+                            <th>Parcels Received</th>
+                            <th>Other Information</th>
+                            <th class="sm-show">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container *ngIf="rolloverRecords.length;else emptyRollOverBlock">
+                            <tr *ngFor="let record of rolloverRecords">
+
+                                <ng-container *ngIf="record.parcel_receiver;else roNoParecelFound">
+                                    <td class="sm-show">
+                                        {{record.parcel_receiver.receiver.person.first_name}} {{record.parcel_receiver.receiver.person.last_name}}
+                                    </td>
+                                    <td>N/A</td>
+                                    <td>
+                                        <ng-container *ngIf="record.parcel_receiver.receiver.received_parcel_max;else rolloverReceivedParcelMax">{{record.parcel_receiver.receiver.received_parcel_max.delivery_date | date:'dd/MM/yyyy'}}</ng-container>
+                                        <ng-template #rolloverReceivedParcelMax>-</ng-template>
+                                    </td>
+                                    <td>{{ record.schedule_date | date:'dd/MM/yyyy' }}</td>
+                                    <td>
+                                        <ng-container>{{record.parcel_receiver.receiver.received_parcel.length}}</ng-container>
+                                    </td>
+                                    <td>
+                                        {{record.parcel_receiver.receiver.adult_17_24 + record.parcel_receiver.receiver.adult_25_64 + record.parcel_receiver.receiver.adult_65}} Adults and {{record.parcel_receiver.receiver.child_0_4 + record.parcel_receiver.receiver.child_5_11 + record.parcel_receiver.receiver.child_12_16}}
+                                        Children
+                                    </td>
+                                    <td class="sm-show wrap-text">
+                                        <button type="button" class="btn btn-sm btn-info" (click)="moveTodoList( record.id )" *ngIf="!record.parcel_receiver_id" title="Todo"><i class="fa fa-th-list"></i></button>
+                                        <button type="button" class="btn btn-sm btn-info" (click)="viewParcelDetail(record.parcel_receiver.id)" *ngIf="record.parcel_receiver_id" title="View Detail"><i class="fa fa-eye"></i></button>
+                                        <button type="button" class="btn btn-sm btn-info" (click)="moveToNeedDelivery( record.parcel_receiver_id )" *ngIf="record.parcel_receiver_id" title="Delivered"><i class="fa fa-recycle"></i></button>
+                                        <button type="button" class="btn btn-sm btn-info" (click)="viewReceiver(record.parcel_receiver.receiver.id)" *ngIf="authService.hasPermission('receiver_management::view_receiver')" title="View Receiver Detail"><i class=" fa fa-user"></i></button>
+                                    </td>
+                                </ng-container>
+                                <ng-template #roNoParecelFound>
+                                    <td class="sm-show">
+                                        {{record.receiver_referrer.receiver.person.first_name}} {{record.receiver_referrer.receiver.person.last_name}}
+                                    </td>
+                                    <td>{{record.receiver_referrer.service_start_time | date:'dd/MM/yyyy' }} to {{record.receiver_referrer.service_end_time | date:'dd/MM/yyyy' }}</td>
+                                    <td>
+                                        <ng-container *ngIf="record.receiver_referrer.receiver.received_parcel_max;else rolloverReceivedParcelMax">{{record.receiver_referrer.receiver.received_parcel_max.delivery_date | date:'dd/MM/yyyy'}}</ng-container>
+                                        <ng-template #rolloverReceivedParcelMax>-</ng-template>
+                                    </td>
+                                    <td>{{ record.schedule_date | date:'dd/MM/yyyy' }}</td>
+                                    <td>
+                                        <ng-container>{{record.receiver_referrer.receiver.received_parcel?.length}}</ng-container>
+                                    </td>
+                                    <td>
+                                        {{record.receiver_referrer.receiver.adult_17_24 + record.receiver_referrer.receiver.adult_25_64 + record.receiver_referrer.receiver.adult_65}} Adults and {{record.receiver_referrer.receiver.child_0_4 + record.receiver_referrer.receiver.child_5_11 + record.receiver_referrer.receiver.child_12_16}}
+                                        Children
+                                    </td>
+                                    <td class="sm-show wrap-text">
+                                        <button type="button" title="Schedule Dates" (click)="listReceiverSchedule(record.receiver_referrer_id, false)" class="btn btn-sm btn-success"><i class="fa fa-calendar-alt"></i></button>
+                                        <button type="button" class="btn btn-sm btn-info" (click)="moveTodoList( record.id )" *ngIf="!record.parcel_receiver_id" title="Todo"><i class="fa fa-th-list"></i></button>
+                                        <button type="button" class="btn btn-sm btn-info" (click)="viewReceiver(record.receiver_referrer.receiver.id)" *ngIf="authService.hasPermission('receiver_management::view_receiver')" title="View Receiver Detail"><i class=" fa fa-user"></i></button>
+                                        <button type="button" class="btn btn-sm btn-info" (click)="viewParcelDetail(record.parcel_receiver.id)" *ngIf="record.parcel_receiver_id" title="View Detail"><i class="fa fa-eye"></i></button>
+                                        <button type="button" class="btn btn-sm btn-info" (click)="moveToNeedDelivery( record.parcel_receiver_id )" *ngIf="record.parcel_receiver_id" title="Delivered"><i class="fa fa-recycle"></i></button>
+                                    </td>
+                                </ng-template>
+                            </tr>
+                        </ng-container>
+                        <ng-template #emptyRollOverBlock>
+                            <tr>
+                                <td colspan="7">No Record Found</td>
+                            </tr>
+                        </ng-template>
+                    </tbody>
+                </table>
+                <pagination [totalItems]="r_total_item" [maxSize]="7" [itemsPerPage]="r_item_per_page" (pageChanged)="rolloverSetPage($event)"></pagination>
+            </div>
+        </div>
+
+        <div id="NeedSchedulling" [className]="activeTab == 'need-schedule'? 'tab-pane active' : 'tab-pane fade'" *ngIf="authService.hasPermission('delivery_schedule_management::need_scheduling')">
+            <div class="table-responsive">
+                <table class="table theme-table">
+                    <thead>
+                        <tr>
+                            <th class="sm-show">Name</th>
+                            <th>Phone</th>
+                            <th>Referral Dates</th>
+                            <th>Referred By</th>
+                            <th>Other Information</th>
+                            <!-- <th>Dated</th> -->
+                            <th class="sm-show">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container *ngIf="nsRecords.length > 0;else emptyNSBlock">
+                            <tr *ngFor="let record of nsRecords">
+                                <td class="sm-show" *ngIf="record.person">{{record.person.title}} {{record.person.first_name}}<br> {{record.person.last_name}}
+                                </td>
+                                <td>
+                                    <div *ngIf="record.person.phone!=''"> <a href="tel:{{record.person.phone}}"><i class="fa fa-phone"></i> {{record.person.phone}}</a> </div>
+                                </td>
+                                <td>
+                                    <ng-container *ngIf="record.schedulereferrers && record.schedulereferrers.length > 0 && record.schedulereferrers[0].pivot.status == 1 && record.schedulereferrers[0].person;else elseRefDateBlock">
+                                        <div>{{record.schedulereferrers[0].pivot.service_start_time | date:'dd/MM/yyyy'}} to</div>
+                                        <div>{{record.schedulereferrers[0].pivot.service_end_time | date:'dd/MM/yyyy'}}</div>
+                                    </ng-container>
+                                    <ng-template #elseRefDateBlock>N/A</ng-template>
+                                </td>
+                                <td>
+                                    <ng-container *ngIf="record.schedulereferrers && record.schedulereferrers.length > 0 && record.schedulereferrers[0].pivot.status == 1 && record.schedulereferrers[0].person;else elseBlock">
+                                        <div>{{record.schedulereferrers[0].person.first_name}} {{record.schedulereferrers[0].person.last_name}} ({{record.schedulereferrers[0].organization}})</div>
+                                        <div *ngIf="record.schedulereferrers[0].person.email!=''"> <a href="mailto:{{record.schedulereferrers[0].person.email}}"><i class="fa fa-envelope"></i> {{record.schedulereferrers[0].person.email}} </a></div>
+                                    </ng-container>
+                                    <ng-template #elseBlock>N/A</ng-template>
+                                </td>
+                                <td>
+                                    {{record.adult_17_24 + record.adult_25_64 + record.adult_65}} Adults and {{record.child_0_4 + record.child_5_11 + record.child_12_16}} Children
+                                </td>
+                                <!-- <td>{{record.created_at | date:'dd/MM/yyyy'}}</td> -->
+                                <td class="sm-show wrap-text"><button class="btn btn-sm btn-success" (click)="scheduleReceiver(record)"><i class="fa fa-calendar-alt"></i></button>
+                                    <button type="button" class="btn btn-sm btn-info" (click)="viewReceiver(record.id)" *ngIf="authService.hasPermission('receiver_management::view_receiver')" title="View Receiver Detail"><i class=" fa fa-user"></i></button></td>
+                            </tr>
+                        </ng-container>
+                        <ng-template #emptyNSBlock>
+                            <tr>
+                                <td colspan="6">No Record Found</td>
+                            </tr>
+                        </ng-template>
+                    </tbody>
+                </table>
+                <pagination [totalItems]="ns_total_item" [maxSize]="7" [itemsPerPage]="ns_item_per_page" (pageChanged)="nsSetPage($event)"></pagination>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="ScheduleReceiver">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">Schedule Donations
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="">
+                    <form [formGroup]="scheduleReceiverForm">
+                        <label *ngIf="this.receiver_detail.person">Name: <b>{{this.receiver_detail.person.first_name}} {{this.receiver_detail.person.last_name}}</b></label>
+                        <div class="form-group">
+                            <label *ngIf="this.receiver_detail.schedulereferrers && this.receiver_detail.schedulereferrers[0].pivot"><strong>Note:</strong> Please select date from <b>{{this.receiver_detail.schedulereferrers[0].pivot.service_start_time | date:'dd/MM/yyyy' }}</b> to <b>{{this.receiver_detail.schedulereferrers[0].pivot.service_end_time | date:'dd/MM/yyyy' }}</b> </label>
+                            <label>Schedule Start Date<span>*</span></label>
+                            <input formControlName="schedule_start_date" [bsConfig]="{adaptivePosition: true, containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false}" [minDate]="today" bsDatepicker readonly placeholder="DD-MM-YYYY" id="schedule_start_date"
+                                class="form-control" (ngModelChange)="loadScheduleDates()">
+                            <span class="error" *ngIf="!scheduleReceiverForm.get('schedule_start_date').valid && scheduleReceiverForm.get('schedule_start_date').touched">The Schedule Start Date field is required</span> </div>
+                        <div class="form-group">
+                            <label>Delivery Interval (days)<span>*</span></label>
+                            <input name="delivery_gap" formControlName="delivery_gap" class="form-control" (change)="loadScheduleDates()">
+                            <span class="error" *ngIf="!scheduleReceiverForm.get('delivery_gap').valid && scheduleReceiverForm.get('delivery_gap').touched">The delivery gap field is required</span>
+                        </div>
+                        <div class="schedule-dates" *ngIf="scheduleDates.length > 0;">
+                            <label>Scheduled Dates</label>
+                            <button type="button" class="btn btn-sm schedule-date-btn" *ngFor="let date of scheduleDates"><i class="fa fa-calendar"></i> {{date}}</button>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-success" [disabled]="!scheduleReceiverForm.valid" (click)="scheduleReceiverSubmit()"> Save Schedule</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal" id="ViewParcelDetailModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">View Donation Details
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body modal-view" *ngIf="parcel_record_detail">
+                <div class="details">
+                    <div class="group">
+                        <div class="item" *ngIf="parcel_record_detail.receiver && parcel_record_detail.receiver.person"><span class="heading"> Receiver: </span>{{parcel_record_detail.receiver.person.first_name}} {{parcel_record_detail.receiver.person.last_name}}</div>
+                        <div class="item"><span class="heading"> Creat Date: </span>{{parcel_record_detail.created_at | date:'dd/MM/yyyy'}}</div>
+                        <div class="item" *ngIf="parcel_record_detail.created_by != ''"><span class="heading"> Created By: </span>{{parcel_record_detail.created_by}}</div>
+                        <div class="item"><span class="heading"> Delivery Type:</span> {{parcel_record_detail.type | titlecase}}</div>
+                        <div class="item full-width" *ngIf="parcel_record_detail.receiver && parcel_record_detail.receiver.person"><span class="heading"> Receiver Address:</span>{{parcel_record_detail.receiver.person.line1}}, {{parcel_record_detail.receiver.person.line2}}, {{parcel_record_detail.receiver.person.city}}, {{parcel_record_detail.receiver.person.postcode}}</div>
+                    </div>
+                    <div class="group" *ngIf="parcel_record_detail.total_weight > 0">
+                        <div class="item"><span class="heading"> Total Weight: </span>{{parcel_record_detail.total_weight}}Kg</div>
+                    </div>
+                    <div class="group" *ngIf="(parcel_record_detail.status == 1 || parcel_record_detail.status == 2)  && parcel_record_detail.type == 'delivery'">
+                        <div class="item" *ngIf="parcel_record_detail.delivered_by !== '' && parcel_record_detail.delivered_by !== null"><span class="heading"> Delivered By:</span> {{parcel_record_detail.delivered_by}}</div>
+                        <div class="item" *ngIf="parcel_record_detail.received_by !== '' && parcel_record_detail.received_by !== null"><span class="heading"> Received By: </span>{{parcel_record_detail.received_by}}</div>
+                        <div class="item" *ngIf="parcel_record_detail.delivery_date !== '' && parcel_record_detail.delivery_date !== null"><span class="heading"> Delivery Date:</span> {{parcel_record_detail.delivery_date | date}}</div>
+                        <div class="item full-width" *ngIf="parcel_record_detail.comments !== '' && parcel_record_detail.comments !== null"><span class="heading"> Comments:</span> {{parcel_record_detail.comments}}</div>
+                    </div>
+                </div>
+                <table class="table theme-table" *ngIf="parcel_record_detail.parcel && parcel_record_detail.parcel.items">
+                    <thead>
+                        <tr>
+                            <th class="sm-show">Item</th>
+                            <th class="sm-show">Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container *ngIf="parcel_record_detail.parcel.items.length>0;else emptyBlock">
+                            <tr *ngFor="let item of parcel_record_detail.parcel.items let i = index">
+                                <td class="sm-show">{{item.item_name}}</td>
+                                <td class="sm-show">{{item.pivot.quantity}}</td>
+                            </tr>
+                        </ng-container>
+                        <ng-template #emptyBlock>
+                            <tr>
+                                <td colspan="2">No Record Found</td>
+                            </tr>
+                        </ng-template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="CompleteDonationModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <ng-container *ngIf="donation_state == 1;else noAnswerBlock">Complete Donation</ng-container>
+                <ng-template #noAnswerBlock>No Answer Donation</ng-template>
+                <button type="button" class="close" data-dismiss="modal" (click)="listAllNDRecords();">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-section">
+                    <form [formGroup]="completeDonationForm" (ngSubmit)="onSubmit(completeDonationForm)">
+                        <input type="hidden" formControlName="id">
+                        <div class="form-group">
+                            <label for="delivered_id">Delivered By<span>*</span></label>
+                            <input type="text" formControlName="delivered_by" id="delivered_by" class="form-control" autofocus required>
+                            <span class="error" *ngIf="!completeDonationForm.get('delivered_by').valid && completeDonationForm.get('delivered_by').touched">The Delivered By field is required</span> </div>
+                        <div class="form-group" *ngIf="donation_state == 1">
+                            <label for="delivered_id">Received By<span>*</span></label>
+                            <input type="text" formControlName="received_by" id="received_by" class="form-control" autofocus required>
+                            <span class="error" *ngIf="!completeDonationForm.get('received_by').valid && completeDonationForm.get('received_by').touched">The received By field is required</span> </div>
+                        <div class="form-group">
+                            <label for="delivered_id">Delivery Date<span>*</span></label>
+                            <input [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false }" bsDatepicker [maxDate]="today" readonly placeholder="DD-MM-YYYY" formControlName="delivery_date" id="delivery_date" class="form-control" autofocus
+                                required>
+                            <span class="error" *ngIf="!completeDonationForm.get('delivery_date').valid && completeDonationForm.get('delivery_date').touched">The delivery date field is required</span> </div>
+                        <div class="form-group">
+                            <label for="comments">Comments</label>
+                            <textarea placeholder="Comments" formControlName="comments" id="comments" class="form-control"></textarea></div>
+                        <div class="form-actions d-flex">
+                            <button type="button" class="btn btn-success btn-save-delivery" (click)="CompleteDonationStatus(0, donation_state, 'listAllNDRecords')" [disabled]="!completeDonationForm.valid">Done</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal" id="AssignCarrierModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">Assign Parcel Carrier
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-section">
+                    <form [formGroup]="AssignCarrierForm" (ngSubmit)="onSubmit(AssignCarrierForm)">
+                        <input type="hidden" formControlName="id">
+                        <div class="form-group">
+                            <label for="delivered_id">Parcel Carrier <span>*</span></label>
+                            <select2 name="referrer_id" [data]="users" [value]="startValueCarrier" ngDefaultControl formControlName="parcel_carrier" (valueChanged)="selectedValue($event, 'parcel_carrier', AssignCarrierForm)"></select2>
+                            <span class="error" *ngIf="!AssignCarrierForm.get('parcel_carrier').valid && AssignCarrierForm.get('parcel_carrier').touched">The Parcel Carrier field is required</span> </div>
+                        <div class="form-actions d-flex">
+                            <button type="button" class="btn btn-success" (click)="AssignCarrierSubmit()" [disabled]="!AssignCarrierForm.valid">Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="listScheduleModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">Schedule
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body" style="padding:0;">
+
+                <div class="col-sm-12 mt-2 text-right" *ngIf="isScheduleUsersGet">
+                    <button class="btn btn-primary" (click)="ScheduleBack()">Back</button>
+                </div>
+
+                <form [formGroup]="addReceiverScheduleForm" class="form-section">
+                    <label for="schedule_date">Schedule Date</label>
+                    <div class="inline-group">
+                        <div class="form-group">
+                            <input formControlName="schedule_date" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false }" bsDatepicker readonly placeholder="DD-MM-YYYY" id="schedule_date" class="form-control">
+                            <div class="form-control-feedback">
+                                <span *ngIf="!addReceiverScheduleForm.get('schedule_date').valid && addReceiverScheduleForm.get('schedule_date').touched">The Service Start Date field is required.</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary add-new-schedule-btn" (click)="onAddReceiverScheduleSubmit()" [disabled]="addReceiverScheduleForm.invalid">Add New</button>
+                            <button class="btn btn-danger" (click)="cancelReceiverSchedule()">Cancel</button>
+                        </div>
+                    </div>
+                </form>
+                <div class="">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Schedule Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ng-container *ngIf="receiverSchedules?.length;else emptyLSMBlock">
+                                <tr *ngFor="let row of receiverSchedules let i = index">
+                                    <td>{{i+1}}</td>
+                                    <td>{{row.schedule_date | date:'dd/MM/yyyy'}}</td>
+                                    <td>
+                                        <ng-container [ngSwitch]="row.parcel_status">
+                                            <span class="btn-sm btn-primary" *ngSwitchCase="'0'">Pending</span>
+                                            <span class="btn-sm btn-success" *ngSwitchCase="'1'">Delivered</span>
+                                            <span class="btn-sm btn-warning" *ngSwitchCase="'2'">No Answer</span>
+                                            <span class="btn-sm btn-danger" *ngSwitchCase="'3'">Cancel</span>
+                                        </ng-container>
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-info" (click)="editReceiverScheduleDate(row)" *ngIf="row.status==0"><i class="fa fa-edit"></i></button>
+                                        <button type="button" class="btn btn-sm btn-danger" (click)="deleteReceiverScheduleDate(row.id)" *ngIf="row.status==0"><i class="fa fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                            </ng-container>
+                            <ng-template #emptyLSMBlock>
+                                <tr>
+                                    <td colspan="4">No Record Found</td>
+                                </tr>
+                            </ng-template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="PrintRecordsModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">Print All Records
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-section">
+                    <div class="form-group">
+                        <label>Choose Printer Type<span>*</span></label>
+                        <div class="form-check-inline">
+                            <label class="form-check-label">
+				<input type="radio" class="form-check-input" name="printer_type" [(ngModel)]="printer_type" value="thermal" checked>
+				Thermal Printer </label>
+                        </div>
+                        <div class="form-check-inline">
+                            <label class="form-check-label">
+				<input type="radio" class="form-check-input" name="printer_type" [(ngModel)]="printer_type" value="default">
+				Default </label>
+                        </div>
+                    </div>
+                    <div class="form-actions d-flex">
+                        <button type="button" class="btn btn-success" (click)="printRecordsSubmit()">Print</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="DeliveryScheduleUsersModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">{{searchTerm}} Search Results
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <ng-container *ngIf="dsuRecords.length;else emptyDSUBlock">
+                    <div class="accordion" id="accordion2" *ngFor="let record of dsuRecords let i = index">
+                        <div class="accordion-group ">
+                            <div class="accordion-heading mb-3">
+                                <a (click)="listReceiverSchedule(record.receiver_referrer[0].id, true)" class="accordion-toggle" data-toggle="collapse" data-parent="#accordion2">{{record.person.first_name}} {{record.person.last_name}} ({{record.person.phone}})</a>
+                            </div>
+                        </div>
+
+                    </div>
+                </ng-container>
+                <ng-template #emptyDSUBlock>
+                    <div class="text-center">
+                        No Record Found
+                    </div>
+                </ng-template>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="ViewDetailModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">View Client Details
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body modal-view" *ngIf="receiver_record_detail">
+                <div class="details">
+                    <div class="group" *ngIf="receiver_record_detail.person">
+                        <div class="item"><span class="heading"> Registration Date: </span>{{receiver_record_detail.registration_date | date:'mediumDate'}}</div>
+                        <div class="item"><span class="heading"> Name: </span>{{receiver_record_detail.person.title}} {{receiver_record_detail.person.first_name}} {{receiver_record_detail.person.last_name}}</div>
+                        <div class="item" *ngIf="receiver_record_detail.person.phone != ''"><span class="heading"> Phone: </span>{{receiver_record_detail.person.phone}}</div>
+                        <div class="item" *ngIf="receiver_record_detail.person.email != ''"><span class="heading"> Email: </span>{{receiver_record_detail.person.email}}</div>
+                        <div class="item" *ngIf="receiver_record_detail.receiver_type == 2"><span class="heading"> Organisation: </span>{{receiver_record_detail.organization}}</div>
+                    </div>
+                    <div class="group" *ngIf="receiver_record_detail.person">
+                        <div class="item full-width"><span class="heading"> Address:</span> {{receiver_record_detail.person.line1}} {{receiver_record_detail.person.line2}}, {{receiver_record_detail.person.city}} - {{receiver_record_detail.person.postcode}}</div>
+                    </div>
+                    <ng-container *ngIf="receiver_record_detail.referrers?.length">
+                        <div class="group">
+                            <div class="item"><span class="heading"> Referred By: </span>{{receiver_record_detail.referrers[0].person.first_name}} {{receiver_record_detail.referrers[0].person.last_name}}</div>
+                            <div class="item"><span class="heading"> Referrer Organisation: </span>{{receiver_record_detail.referrers[0].organization}}</div>
+                            <div class="item"><span class="heading"> Referrer Phone: </span>{{receiver_record_detail.referrers[0].person.phone}}</div>
+                            <div class="item"><span class="heading"> Referrer Email: </span>{{receiver_record_detail.referrers[0].person.email}}</div>
+                            <div class="item"><span class="heading">Service Start: </span>{{receiver_record_detail.referrers[0].pivot.service_start_time | date:'mediumDate'}}</div>
+                            <div class="item"><span class="heading">Service End: </span>{{receiver_record_detail.referrers[0].pivot.service_end_time | date:'mediumDate'}}</div>
+                        </div>
+                        <div class="group">
+                            <div class="item full-width" *ngIf="receiver_record_detail.referrers[0].pivot.referral_reason != ''"><span class="heading">Referral Reason: </span>{{receiver_record_detail.referrers[0].pivot.referral_reason }}</div>
+                        </div>
+                    </ng-container>
+                    <div class="group">
+                        <div class="item" *ngIf="receiver_record_detail.receiver_type == 1 && receiver_record_detail.adult_17_24 != ''"><span class="heading">Adults age 17 – 24 yrs: </span>{{receiver_record_detail.adult_17_24}}</div>
+                        <div class="item" *ngIf="receiver_record_detail.receiver_type == 1 && receiver_record_detail.adult_25_64 != ''"><span class="heading">Adults age 25 – 64 yrs: </span>{{receiver_record_detail.adult_25_64}}</div>
+                        <div class="item" *ngIf="receiver_record_detail.receiver_type == 1 && receiver_record_detail.adult_65 != ''"><span class="heading">Adults age 65+ yrs: </span>{{receiver_record_detail.adult_65}}</div>
+                        <div class="item" *ngIf="receiver_record_detail.receiver_type == 1 && receiver_record_detail.child_0_4 != ''"><span class="heading">Children age 0 – 4 yrs: </span>{{receiver_record_detail.child_0_4}}</div>
+                        <div class="item" *ngIf="receiver_record_detail.receiver_type == 1 && receiver_record_detail.child_5_11 != ''"><span class="heading">Children age 5 – 11 yrs: </span>{{receiver_record_detail.child_5_11}}</div>
+                        <div class="item" *ngIf="receiver_record_detail.receiver_type == 1 && receiver_record_detail.child_12_16 != ''"><span class="heading">Children age 12 - 16 yrs: </span>{{receiver_record_detail.child_12_16}}</div>
+                        <div class="item" *ngIf="receiver_record_detail.receiver_type == 1"><span class="heading">Cooking Facility: </span>{{receiver_record_detail.cooking_facility}}</div>
+                        <div class="item" *ngIf="receiver_record_detail.receiver_type == 1"><span class="heading">Ethnicity: </span>{{receiver_record_detail.ethnicity}}</div>
+                        <div class="item"><span class="heading">Delivery Required: </span>
+                            <ng-container *ngIf="receiver_record_detail.delivery_required == 1;else noDeliveryBlock">Yes</ng-container>
+                            <ng-template #noDeliveryBlock>No</ng-template>
+                        </div>
+                    </div>
+                    <div class="group" *ngIf="receiver_record_detail.receiver_type == 1 && receiver_record_detail.diet_items != ''">
+                        <div class="item full-width"><span class="heading">Food Items for different ethnicity or diet: </span>{{receiver_record_detail.diet_items}}</div>
+                    </div>
+                    <div class="group" *ngIf="receiver_record_detail.receiver_type == 1 && receiver_record_detail.toiletries != ''">
+                        <div class="item full-width"><span class="heading">Toiletries, Cleaning products: </span>{{receiver_record_detail.toiletries}}</div>
+                    </div>
+                    <div class="group" *ngIf="receiver_record_detail.spoken_languages != ''">
+                        <div class="item full-width"><span class="heading">Spoken Languages: </span>{{receiver_record_detail.spoken_languages}}</div>
+                    </div>
+                    <div class="group" *ngIf="receiver_record_detail.notes != ''">
+                        <div class="item full-width"><span class="heading">Notes: </span>{{receiver_record_detail.notes}}</div>
+                    </div>
+                    <div class="group" *ngIf="receiver_record_detail.allergies != ''">
+                        <div class="item full-width"><span class="heading">Allergies: </span>{{receiver_record_detail.allergies}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

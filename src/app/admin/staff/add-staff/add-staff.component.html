@@ -1,0 +1,78 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Staff Management</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../../']">Home</a></li>
+        <!--<li class="breadcrumb-item"><a [routerLink]="['../../settings']">All Settings</a></li> !-->
+        <li class="breadcrumb-item"><a [routerLink]="['../']">Staff Management</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add Staff</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="form-section">
+    <form [formGroup]="addStaffForm">
+      <div class="form-group">
+        <label for="firstName">First name<span>*</span></label>
+        <input formControlName="first_name" type="text" id="firstName" class="form-control">
+        <span *ngIf="!fbc.first_name.valid && fbc.first_name.touched">The First name field is required.</span>
+      </div>
+      <div class="form-group">
+        <label for="lastName">Last name<span>*</span></label>
+        <input formControlName="last_name" type="text" id="lastName" class="form-control">
+        <span *ngIf="!fbc.last_name.valid && fbc.last_name.touched">The Last name field is required.</span>
+      </div>
+      <div class="form-group">
+        <label for="inputTelephone">Contact number<span>*</span></label>
+        <input formControlName="phone" type="text" id="inputTelephone" class="form-control">
+        <span *ngIf="fbc.phone.errors?.required && fbc.phone.touched">The Contact number field is required.</span>
+		<span *ngIf="fbc.phone.errors?.InvalidTelephone">Please provide a valid contact number.</span>
+      </div>
+      <div class="form-group">
+        <label for="inputEmail">Email address<span>*</span></label>
+        <input formControlName="email" type="email" id="inputEmail" class="form-control">
+        <span *ngIf="fbc.email.errors?.required && fbc.email.touched">The Email field is required.</span>
+		<span *ngIf="fbc.email.errors?.email">Please provide a valid email address.</span>
+      </div>
+      <div class="form-group">
+        <label for="line1">Address line 1<span>*</span></label>
+        <input formControlName="line1" type="text" id="line1" class="form-control">
+        <span *ngIf="!fbc.line1.valid && fbc.line1.touched">The Address Line 1 field is required.</span>
+      </div>
+      <div class="form-group">
+        <label for="line2">Address line 2</label>
+        <input formControlName="line2" type="text" id="line2" class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="city">City<span>*</span></label>
+        <input formControlName="city" type="text" id="city" class="form-control">
+        <span *ngIf="!fbc.city.valid && fbc.city.touched">The City field is required.</span>
+      </div>
+      <div class="form-group">
+        <label for="postcode">Postcode<span>*</span></label>
+        <input formControlName="postcode" type="text" id="postcode" class="form-control">
+        <span *ngIf="fbc.postcode.errors?.required && fbc.postcode.touched">The Postcode field is required.</span>
+		<span *ngIf="fbc.postcode.errors?.InvalidPostcode">Please enter a valid postcode.</span>
+      </div>
+      <div class="form-group">
+		<label for="postcode">Staff Type<span>*</span></label>
+		<div class="form-check-inline">
+		  <label class="form-check-label">
+			<input type="radio" class="form-check-input" formControlName="type" name="type" value="employee" checked="">Employee
+		  </label>
+		</div>
+		<div class="form-check-inline">
+		  <label class="form-check-label">
+			<input type="radio" class="form-check-input" formControlName="type" name="type" value="volunteer">Volunteer
+		  </label>
+		</div>
+      </div>
+	  <div class="form-actions d-flex">
+        <button type="submit" class="btn btn-success" [disabled]="addStaffForm.invalid" (click)="onSubmit(addStaffForm, 0)"> Add Staff</button>
+        <button type="submit" class="btn btn-success" [disabled]="addStaffForm.invalid" (click)="onSubmit(addStaffForm, 1)"> Continue & Create Account</button>
+      </div>
+    </form>
+  </div>
+</div>

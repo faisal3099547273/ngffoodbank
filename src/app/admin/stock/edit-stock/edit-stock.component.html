@@ -1,0 +1,112 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Stock Management</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../../../']">Home</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['../../']">Stock Management</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Update Stock</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <form [formGroup]="stockDetailForm">
+    <div class="card card-detail mb20">
+      <div class="card-header"> Purchase Detail <a class="collapse-icon" data-toggle="collapse" href="#collapse" role="button" aria-expanded="false" aria-controls="collapse"></a></div>
+      <div class="card-body show" id="collapse">
+        <div class="row">
+          <div class="form-group col-md-6">
+            <label for="purchase_amt">Purchase From<span>*</span></label>
+            <input formControlName="purchase_from" name="purchase_from" type="text" id="purchase_from" class="form-control" required="required" list="purchaseSources">
+            <datalist id="purchaseSources" *ngIf="sources.length>0">
+              <option *ngFor="let source of sources">{{source.name}}</option>
+            </datalist>
+            <div class="form-control-feedback"> <span *ngIf="stockDetailForm.controls.purchase_from.errors?.required && stockDetailForm.controls.purchase_from.touched">The Purchase from field is required.</span> </div>
+          </div>
+          <div class="form-group col-md-6">
+            <label for="purchase_amt">Purchase Amount<span>*</span></label>
+            <input formControlName="purchase_amt" type="number" id="purchase_amt" class="form-control" min="0" step="any" required="required">
+            <div class="form-control-feedback"> <span *ngIf="stockDetailForm.controls.purchase_amt.errors?.required && stockDetailForm.controls.purchase_amt.touched">The Purchase amount field is required.</span> <span *ngIf="stockDetailForm.controls.purchase_amt.errors?.min && stockDetailForm.controls.purchase_amt.touched">The Purchase Amount field should be greater than 0.</span> </div>
+          </div>
+          <div class="form-group col-md-6">
+            <label for="purchase_date">Purchase Date<span>*</span></label>
+            <input formControlName="purchase_date" [bsConfig]="{adaptivePosition: true, containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false }" bsDatepicker readonly  placeholder="DD-MM-YYYY" id="purchase_date" class="form-control" required="required">
+            <div class="form-control-feedback"> <span *ngIf="stockDetailForm.controls.purchase_date.errors?.required && stockDetailForm.controls.purchase_date.touched">The Purchase date field is required.</span> </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+  <div class="row">
+    <div class="col-md-5 col-12">
+      <div class="form-section form-section-sm">
+        <button (click)="resetAllItemForms()" type="button" class="btn btn-success btn-sm btn-right" data-toggle="modal" data-target="#AddItemModal"> Add New Item</button>
+        <form [formGroup]="addStockItemForm" (ngSubmit)="onSubmit(addStockItemForm)">
+          <input type="hidden" formControlName="item_index" id="item_index">
+          <div class="row">
+            <div class="form-group col-md-12">
+              <label for="barcode">Barcode</label>
+              <input formControlName="barcode" (change)="loadItemDetails($event, 'barcode')" type="text" class="barcode-input form-control">
+            </div>
+            <div class="form-group col-md-12">
+              <label for="id">Item</label>
+              <div class="input-group">
+                <select2 [data]="items" [value]="startValueItem" ngDefaultControl formControlName="id" (valueChanged)="ItemselectedValue($event, 'item_id', addStockItemForm);"></select2>
+                <div class="input-group-append">
+                  <button type="button" id="DetailBtn" [disabled]="fbc.id.errors?.required" (click)="ViewItemDetail()" title="View Details" class="btn btn-success" data-toggle="modal" data-target="#AddItemModal"><i class="fa fa-clipboard-list"></i></button>
+                </div>
+              </div>
+            </div>
+            <div class="form-group col-md-6">
+              <label for="stock_quantity">Quantity<span>*</span></label>
+              <input formControlName="stock_quantity" type="number" id="stock_quantity" class="form-control" value="1" required="required">
+              <div class="form-control-feedback"> <span *ngIf="fbc.stock_quantity.errors?.required && fbc.stock_quantity.touched">The Stock quantity field is required.</span><span *ngIf="fbc.stock_quantity.errors?.min && fbc.stock_quantity.touched">The Stock quantity field should be greater than 0.</span> </div>
+            </div>
+            <div class="form-actions col-md-12">
+              <button (click)="resetAllItemForms()" type="button" class="btn btn-success-invert"> Reset</button>
+              <button (click)="addStockItem()" id="SubmitBtn" type="button" class="btn btn-success enter-btn" [disabled]="addStockItemForm.invalid"> Add Item</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="col-md-7 col-12">
+      <div class="table-responsive">
+        <table class="table theme-table" id="abc">
+          <thead>
+            <tr>
+              <th class="sm-show">Barcode</th>
+              <th>Item</th>
+              <th>Qty</th>
+              <!-- <th>Exp. Date</th> -->
+              <th class="sm-show">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngIf="stocked_items.length>0;else emptyBlock">
+              <tr *ngFor="let item of stocked_items let i = index" class="item-{{item.id}}">
+                <td>{{item.barcode}}</td>
+                <td>{{item.item_name}}</td>
+                <td>{{item.pivot.stock_quantity}}</td>
+                <!-- <td>{{item.pivot.expiry_date | date:'dd-MM-yyyy'}}</td> -->
+                <td class="sm-show"><button type="button" (click)="editStockItem(i)" title="Edit" class="btn btn-sm btn-success"><i class="fa fa-pencil-alt"></i></button>
+                  <button type="button" (click)="DeleteStockItem(i)" title="Delete" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button></td>
+              </tr>
+            </ng-container>
+            <ng-template #emptyBlock>
+              <tr>
+                <td colspan="5">No Record Found</td>
+              </tr>
+            </ng-template>
+          </tbody>
+        </table>
+      </div>
+      <div class="form-actions text-right">
+        <button type="submit" class="btn btn-success btn-expand" (click)="editStock()" [disabled]="stockDetailForm.invalid || stocked_items.length<=0"> Save</button>
+        <button type="submit" class="btn btn-success-invert btn-expand" (click)="editStock(true)" [disabled]="stockDetailForm.invalid || stocked_items.length<=0"> Save & Print</button>
+      </div>
+    </div>
+  </div>
+</div>
+<app-add-item [startValueCategory]="startValueCategory" [itemdata]="itemdata" [resetItemdata]="resetItemdata" (childOutput)="processParent($event)"></app-add-item>

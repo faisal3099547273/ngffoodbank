@@ -1,0 +1,83 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Item Reports</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../../']">Home</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['../']">All Reports</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Item Reports</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="card card-blue mb20">
+    <div class="card-header"> Search Filters </div>
+    <form [formGroup]="searchItemForm" id="searchItemForm">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-lg-3 col-md-6 col-12 form-group">
+            <label>Item Name</label>
+            <input formControlName="item_name" type="text" id="name" class="form-control">
+          </div>
+          <div class="col-lg-3 col-md-6 col-12 form-group">
+            <label>Barcode</label>
+            <input formControlName="barcode" type="text" id="barcode" class="form-control">
+          </div>
+		  <div class="col-lg-3 col-md-6 col-12 form-group">
+			<label>Total Stock</label>
+			<select formControlName="stock_operator" id="stock_operator" class="form-control">
+			  <option value="">Please select</option>
+				<option value=">">Greater than</option>
+				<option value="<">Less than</option>
+				<option value=">=">Greater or equal</option>
+				<option value="<=">Less or equal</option>
+			</select>
+		  </div>
+		  <div class="col-lg-3 col-md-6 col-12 form-group">
+			<label>Quantity</label>
+			<input formControlName="total_stock" type="number" id="total_stock" class="form-control">
+		  </div>
+          <div class="col-lg-3 col-md-6 col-12 form-group">
+            <label>Category</label>
+          <select2 formControlName="category_id" [data]="categories" [value]="startValue" ngDefaultControl (valueChanged)="selectedValue($event, 'category_id', searchItemForm)"></select2>
+          </div>
+          <div class="col-md-12 report-btn-group">
+            <button type="button" class="btn btn-success btn-expand" (click)="listAllItem(0)"><i class=" fa fa-search"></i> Search</button>
+            <button type="button" class="btn btn-danger btn-expand" (click)="clearSearch()"><i class=" fa fa-times"></i> Clear Search</button>
+            <button type="button" class="btn btn-success btn-expand float-left" (click)="exportItem()"><i class=" fa fa-download"></i> Export </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table theme-table">
+      <thead>
+        <tr>
+          <th>Item Name</th>
+          <th>Barcode</th>
+          <th>Category</th>
+          <th>Total Stock</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="items.length>0;else emptyBlock">
+          <tr *ngFor="let item of items">
+            <td>{{item.item_name}}</td>
+            <td>{{item.barcode}}</td>
+            <td>{{item.category.title}}</td>
+            <td>{{item.total_stock}}</td>
+          </tr>
+        </ng-container>
+        <ng-template #emptyBlock>
+          <tr>
+            <td colspan="4">No Record Found</td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table>
+    <p *ngIf="items?.length">Showing {{from_page}} to {{to_page}} of {{total_item}} entries</p>
+    <pagination [totalItems]="total_item" [maxSize]="7" [itemsPerPage]="item_per_page" (pageChanged)="setPage($event)"></pagination>
+  </div>
+</div>

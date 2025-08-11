@@ -1,0 +1,1899 @@
+<div class="breadcrumb-section">
+    <div class="container">
+        <h4>Client Management</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a [routerLink]="['../']">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Client Management</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<div class="container main-container">
+	<p>From this page, you can now add your client’s details to receive a food parcel just click on
+“Add New Client” and fill in the form. Also from this page, you will be able to see the progress of each of your client’s food parcel delivery.</p>
+    <div class="row listing-header">
+        <div class="col-lg-3 col-md-8 col-12 search-section">
+            <div class="input-group md-form form-sm form-2">
+                <input type="text" [(ngModel)]="searchTerm" id="searchTerm" class="form-control" placeholder="Search" aria-label="Search">
+                <div class="input-group-append"> <span class="input-group-text red lighten-3" (click)="listAllReceiver(0)"><i class="fas fa-search text-grey"
+        aria-hidden="true"></i></span> </div>
+            </div>
+        </div>
+        <div class="col-lg-9 col-md-4 col-12 actions">
+			<a class="btn btn-success" routerLink="add"><i class="fa fa-plus"></i> Add New Client</a><button type="button" class="btn btn-success" (click)="exportReceiver()"><i class=" fa fa-download"></i> Export </button>
+		</div>
+    </div>
+    <div class="table-responsive">
+        <table class="table theme-table">
+            <thead>
+                <tr>
+                    <th class="sm-show">Name</th>
+                    <th>Phone</th>
+                    <th>Parcels Status</th>
+                    <th>Service Dates</th>
+                    <th>Status</th>
+                    <th>Dated</th>
+                    <th class="sm-show">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngIf="receivers.length > 0;else emptyBlock">
+                    <tr *ngFor="let receiver of receivers">
+                        <td class="sm-show">{{receiver.person.title}} {{receiver.person.first_name}} {{receiver.person.last_name}}</td>
+                        <td>
+                            <div *ngIf="receiver.person.phone!=''"> <a href="tel:{{receiver.person.phone}}"><i class="fa fa-phone"></i> {{receiver.person.phone}}</a> </div>
+                        </td>
+                        <td> Delivered: {{receiver.total_parcel_received_count}}<br/> No Answer: {{receiver.total_parcel_no_answer_count}} </td>
+                        <td>
+                            <div>{{receiver.referrers[0].pivot.service_start_time | date:'mediumDate'}} - {{receiver.referrers[0].pivot.service_end_time | date:'mediumDate'}}</div>
+                            <div class="red first-show" *ngIf="receiver.referrers[0].pivot.status == 0 || receiver.referrers[0].pivot.service_end_time < today">
+                                <ng-container *ngFor="let referrer of receiver.referrers; let i = index">
+                                    <div *ngIf="referrer.pivot.service_end_time > today && referrer.pivot.status == 0">Referral Pending Approval</div>
+                                </ng-container>
+                                <ng-container *ngFor="let referrer of receiver.referrers; let i = index">
+                                    <div><button type="button" title="Edit" (click)="addNewReferral(receiver.id)" class="btn btn-sm btn-success mt10"><i class="fa fa-plus"></i> Add New Referral</button></div>
+                                </ng-container>
+                               
+                            </div>
+                            <div class="red first-show">
+                            {{receiver.total_parcel}}
+                           </div>
+
+                            <!-- <ng-container *ngFor="let total_parcel of receiver.total_parcel; let i = index">
+                               {{sumTotalParcel}} +=  {{total_parcel.total_schedule_count}}
+                              </ng-container> -->
+                              
+                        </td>
+                        <td>
+                            <ng-container *ngIf="receiver.person.status == 0">
+                                <button class="btn btn-sm btn-warning">Pending</button>
+                            </ng-container>
+                            <ng-container *ngIf="receiver.person.status == 2">
+                                <button class="btn btn-sm btn-danger">Inactive</button>
+                            </ng-container>
+                            <ng-container *ngIf="receiver.person.status != 0 && receiver.person.status != 2">
+                                <button class="btn btn-sm btn-success">Active</button>
+                            </ng-container>
+                        </td>
+                        
+                        
+                        <td>{{receiver.created_at | date:'dd/MM/yyyy'}}</td>
+                        <td class="sm-show">
+							<div class="dropdown">
+								<button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Actions</button>
+								<div class="dropdown-menu">
+									<a class="dropdown-item" href="javascript:void(0);" (click)="listReceiverSchedule(receiver.referrers[0].pivot.id)" *ngIf="receiver.person.status > 0">Schedule Dates</a>
+									<a class="dropdown-item" href="javascript:void(0);" (click)="viewRecord(receiver.id)">View</a>
+									<a class="dropdown-item" href="javascript:void(0);" (click)="viewHistory(receiver.id)">View Referral History</a>
+									<a class="dropdown-item" href="javascript:void(0);" (click)="editReceiver(receiver.id)">Edit</a>
+									<ng-container *ngIf="receiver.person.status == 0">
+										<a class="dropdown-item" href="javascript:void(0);" (click)="deleteReceiver(receiver.person.id)">Delete</a>
+									</ng-container>
+								</div>
+							</div>
+                        </td>
+                    </tr>
+                </ng-container>
+                <ng-template #emptyBlock>
+                    <tr>
+                        <td colspan="7">No Record Found</td>
+                    </tr>
+                </ng-template>
+            </tbody>
+        </table>
+        <pagination [totalItems]="total_item" [maxSize]="7" [itemsPerPage]="item_per_page" (pageChanged)="setPage($event)"></pagination>
+    </div>
+</div>
+
+
+<div class="modal" id="ViewDetailModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">View Client Details
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <div class="modal-body modal-view" *ngIf="record_detail">
+                <div id="accordion" class="accordion md-accordion details">
+                    <div class="card" *ngIf="this.authService.getWebSetting('package') == 'Schedule'">
+                        <div class="card-header" id="headingOne">
+                            <h5 class="mb-0">
+                                Delivery Schedule
+                                <a class="collapse-icon collapsed" data-toggle="collapse" href="#collapseOne"
+                                    role="button" aria-expanded="false" aria-controls="collapse"></a>
+                            </h5>
+                        </div>
+                        <div id="collapseOne" class="collapse" aria-labelledby="headingOne" data-parent="#accordion">
+                            <div class="card-body">
+
+                                <div>
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Schedule Date</th>
+                                                <th>Status</th>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <ng-container *ngIf="receiver_schedule?.length;else emptyDRSMBlock">
+                                                <tr *ngFor="let row of receiver_schedule let i = index">
+                                                    <td>{{i+1}}</td>
+                                                    <td>{{row.schedule_date | date:'EEEE dd/MM/yyyy'}}</td>
+                                                    <td>
+                                                        <ng-container [ngSwitch]="row.parcel_status">
+                                                            <span class="btn-sm btn-primary"
+                                                                *ngSwitchCase="'0'">Pending</span>
+                                                            <span class="btn-sm btn-primary"
+                                                                *ngSwitchCase="null">Pending</span>
+                                                            <span class="btn-sm btn-success"
+                                                                *ngSwitchCase="'1'">Delivered</span>
+                                                            <span class="btn-sm btn-warning" *ngSwitchCase="'2'">No
+                                                                Answer</span>
+                                                            <span class="btn-sm btn-danger"
+                                                                *ngSwitchCase="'3'">Cancel</span>
+                                                        </ng-container>
+                                                    </td>
+
+                                                </tr>
+                                            </ng-container>
+                                            <ng-template #emptyDRSMBlock>
+                                                <tr>
+                                                    <td colspan="4">No Record Found</td>
+                                                </tr>
+                                            </ng-template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="accordion" class="accordion md-accordion details">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong>Personal Information:</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="details">
+
+                    <div class="group" *ngIf="record_detail.person">
+                        <div class="item" *ngIf="registration_date != null"><span class="heading">Registration Detail:
+                            </span></div>
+                        <div class="item" *ngIf="registration_date != null"><span class="heading"></span><span
+                                class="title-field-sec">{{record_detail.registration_date | date:'mediumDate'}}</span>
+                        </div>
+
+                        <div class="item"><span class="heading">Name: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="title-field-sec">{{record_detail.person.title}}
+                            </span>{{record_detail.person.first_name}} {{record_detail.person.last_name}}</div>
+
+                        <div class="item"><span class="heading">Email: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="title-field-sec">{{record_detail.person.email}} </span></div>
+
+                        <div class="item"><span class="heading">Phone: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="title-field-sec">{{record_detail.person.phone}} </span></div>
+
+                        <div class="item line1-field-sec" *ngIf="record_detail.person"><span class="heading">Address:
+                            </span></div>
+                        <div class="item line1-field-sec" *ngIf="record_detail.person"><span
+                                class="heading"></span><span class="title-field-sec">{{record_detail.person.line1}}
+                                {{record_detail.person.line2}} </span></div>
+
+                        <div class="item gender-field-sec" *ngIf="record_detail.gender != null"><span
+                                class="heading">Gender: </span></div>
+                        <div class="item gender-field-sec" *ngIf="record_detail.gender != null"><span
+                                class="heading"></span><span class="title-field-sec">{{record_detail.gender}}</span>
+                        </div>
+
+                        <div class="item id_seen-field-sec"><span class="heading">Client ID: </span></div>
+                        <div class="item id_seen-field-sec"><span class="heading"></span><span
+                                class="id-field-sec">{{record_detail.id}}</span></div>
+
+                        <div class="item client_type-field-sec" *ngIf="record_detail.type_name != ''"><span
+                                class="heading">Client Type:</span></div>
+                        <div class="item client_type-field-sec" *ngIf="record_detail.type_name != ''"><span
+                                class="heading"></span><span class="">{{record_detail.type_name ==
+                                'standered'?'Permanent':record_detail.type_name}}</span></div>
+
+                        <div class="item gender-field-sec" *ngIf="record_detail.person.postcode != null"><span
+                                class="heading">Postcode: </span></div>
+                        <div class="item gender-field-sec" *ngIf="record_detail.person.postcode != null"><span
+                                class="heading"></span><span
+                                class="title-field-sec">{{record_detail.person.postcode}}</span></div>
+
+                        <div class="item dob-field-sec" *ngIf="record_detail.person.dob != null"><span
+                                class="heading">DOB(Date of Birth): </span></div>
+                        <div class="item dob-field-sec" *ngIf="record_detail.person.dob != null"><span
+                                class="heading"></span><span class="title-field-sec">{{record_detail.person.dob}}</span>
+                        </div>
+
+                        <!-- <div class="item plan-field-sec" *ngIf="record_detail.receiverplan[0]"><span
+                                class="heading">Plan: </span></div>
+                        <div class="item plan-field-sec" *ngIf="record_detail.receiverplan[0]"><span
+                                class="heading"></span><span
+                                class="title-field-sec">{{getReceiverPlanTitle(record_detail)}}</span></div> -->
+                    </div>
+
+                </div>
+                <div id="accordion" class="accordion md-accordion details" *ngIf="record_detail.referrers?.length">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong>Referrer Details:</strong></span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="details">
+
+                    <div class="group" *ngIf="record_detail.referrers?.length">
+                        <div class="item"><span class="heading">Referred By: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="title-field-sec">{{record_detail.referrers[0].person.title}}
+                            </span>{{record_detail.referrers[0].person.first_name}}
+                            {{record_detail.referrers[0].person.last_name}}</div>
+
+                        <div class="item"><span class="heading"> Referrer Organisation: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="title-field-sec">{{record_detail.referrers[0].organization}}</span></div>
+
+                        <div class="item"><span class="heading">Email: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="title-field-sec">{{record_detail.referrers[0].person.email}} </span></div>
+
+                        <div class="item"><span class="heading">Phone: </span></div>
+                        <div class="item"><span class="heading"></span><span
+                                class="title-field-sec">{{record_detail.referrers[0].person.phone}} </span></div>
+
+                        <div class="item service_start_time-field-sec"><span class="heading">Service Start: </span>
+                        </div>
+                        <div class="item service_start_time-field-sec"><span class="heading"></span><span
+                                class="title-field-sec">{{record_detail.referrers[0].pivot.service_start_time |
+                                date:'mediumDate'}} </span></div>
+
+                        <div class="item service_start_time-field-sec"><span class="heading">Service End: </span></div>
+                        <div class="item service_start_time-field-sec"><span class="heading"></span><span
+                                class="title-field-sec">{{record_detail.referrers[0].pivot.service_end_time |
+                                date:'mediumDate'}}</span></div>
+
+
+                        <div class="item referral_reason-field-sec"
+                            *ngIf="record_detail.referrers[0].pivot.referral_reason != ''"><span
+                                class="heading">Referral Reason:</span></div>
+                        <div class="item referral_reason-field-sec"
+                            *ngIf="record_detail.referrers[0].pivot.referral_reason != ''"><span
+                                class="heading"></span><span
+                                class="title-field-sec">{{record_detail.referrers[0].pivot.referral_reason}}</span>
+                        </div>
+
+
+                    </div>
+
+                </div>
+                <div id="accordion" class="accordion md-accordion details" *ngIf="record_detail.referrers?.length">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong>Referral Details:</strong></span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row adults_male_female-field-sec">
+                    <div class="col-md-6">
+                        <label for="">Children in Household</label>
+                        <table class="adult-child-table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Age</th>
+                                    <th>Male</th>
+                                    <th>Female</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>0 – 4</td>
+                                    <td>{{record_detail.male_child_0_4 && record_detail.male_child_0_4 !=0 && record_detail.male_child_0_4 != null && record_detail.male_child_0_4 != 'null'
+                                        ?record_detail.male_child_0_4:''}}</td>
+                                    <td>{{record_detail.female_child_0_4 && record_detail.female_child_0_4 != 0  && record_detail.female_child_0_4 != null && record_detail.female_child_0_4 != 'null'
+                                        ?record_detail.female_child_0_4:''}}</td>
+                                    <td>{{record_detail.child_0_4 ?record_detail.child_0_4:0}}</td>
+                                </tr>
+
+                                <tr>
+                                    <td>5 – 11</td>
+                                    <td>{{record_detail.male_child_5_11 && record_detail.male_child_5_11 != 0 && record_detail.male_child_5_11 != null && record_detail.male_child_5_11 != 'null'
+                                        ?record_detail.male_child_5_11:''}}</td>
+                                    <td>{{record_detail.female_child_5_11 && record_detail.female_child_5_11 !=0 && record_detail.female_child_5_11 != null && record_detail.female_child_5_11 != 'null'
+                                        ?record_detail.female_child_5_11:''}}</td>
+                                    <td>{{record_detail.child_5_11 ?record_detail.child_5_11:0}}</td>
+                                </tr>
+
+                                <tr>
+                                    <td>12 – 16</td>
+                                    <td>{{record_detail.male_child_12_16 && record_detail.male_child_12_16 !=0 && record_detail.male_child_12_16 != null && record_detail.male_child_12_16 != 'null'
+                                        ?record_detail.male_child_12_16:''}}</td>
+                                    <td>{{record_detail.female_child_12_16 && record_detail.female_child_12_16 !=0 && record_detail.female_child_12_16 != null && record_detail.female_child_12_16 != 'null'
+                                        ?record_detail.female_child_12_16:''}}</td>
+                                    <td>{{record_detail.child_12_16 ?record_detail.child_12_16:0}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="">Adults in Household</label>
+
+                        <table class="adult-child-table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Age</th>
+                                    <th>Male</th>
+                                    <th>Female</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>17 – 24</td>
+                                    <td>{{record_detail.male_adult_17_24 && record_detail.male_adult_17_24 !=0  && record_detail.male_adult_17_24 != null && record_detail.male_adult_17_24 != 'null'
+                                        ?record_detail.male_adult_17_24:''}}</td>
+                                    <td>{{record_detail.female_adult_17_24 && record_detail.female_adult_17_24 !=0 && record_detail.male_adult_17_24 != null && record_detail.male_adult_17_24 != 'null'
+                                        ?record_detail.female_adult_17_24:''}}</td> 
+                                    <td>{{record_detail.adult_17_24 ?record_detail.adult_17_24:0}}</td>
+                                </tr>
+                                <tr>
+                                    <td>25 – 64</td>
+                                    <td>{{record_detail.male_adult_25_64 && record_detail.male_adult_25_64 !=0 && record_detail.male_adult_25_64 != null && record_detail.male_adult_25_64 != 'null'
+                                        ?record_detail.male_adult_25_64:''}}</td>
+                                    <td>{{record_detail.female_adult_25_64 && record_detail.female_adult_25_64 !=0 && record_detail.female_adult_25_64 != null && record_detail.female_adult_25_64 != 'null'
+                                        ?record_detail.female_adult_25_64:''}}</td>
+                                    <td>{{record_detail.adult_25_64?record_detail.adult_25_64:0}}</td>
+                                </tr>
+                                <tr>
+                                    <td>65</td>
+                                    <td>{{record_detail.male_adult_65 && record_detail.male_adult_65 !=0 && record_detail.male_adult_65 != null && record_detail.male_adult_65 != 'null'
+                                        ?record_detail.male_adult_65:''}}</td>
+                                    <td>{{record_detail.female_adult_65 && record_detail.female_adult_65 != null && record_detail.female_adult_65 != 'null' &&
+                                        record_detail.female_adult_65!=0?record_detail.female_adult_65:''}}</td>
+                                    <td>{{record_detail.adult_65?record_detail.adult_65:0}}</td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="row  adults-field-sec" style="margin-bottom: 25px;">
+                    <div class="col-md-6">
+                        <label for="">Children in Household</label>
+                        <table class="adult-child-table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Age</th>
+                                    <th>Count</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>0 – 4</td>
+                                    <td>{{record_detail.child_0_4 ?record_detail.child_0_4:0}}</td>
+
+                                </tr>
+
+                                <tr>
+                                    <td>5 – 11</td>
+                                    <td>{{record_detail.child_5_11 ?record_detail.child_5_11:0}}</td>
+                                </tr>
+
+                                <tr>
+                                    <td>12 – 16</td>
+                                    <td>{{record_detail.child_12_16 ?record_detail.child_12_16:0}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="">Adults in Household</label>
+
+                        <table class="adult-child-table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Age</th>
+                                    <th>Count</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>17 – 24</td>
+                                    <td>{{record_detail.adult_17_24 ?record_detail.adult_17_24:0}}</td>
+                                </tr>
+                                <tr>
+                                    <td>25 – 64</td>
+                                    <td>{{record_detail.adult_25_64 ?record_detail.adult_25_64:0}}</td>
+                                </tr>
+                                <tr>
+                                    <td>65</td>
+                                    <td>{{record_detail.adult_65 ?record_detail.adult_65:0}}</td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="details mb-0" style="
+                margin-top: 20px;">
+
+                    <div class="group">
+                        <div class="item cooking_facility-field-sec"
+                            *ngIf="record_detail.receiver_type == 1 && record_detail.cooking_facility != 'none'"><span
+                                class="heading">Cooking Facility: </span></div>
+                        <div class="item cooking_facility-field-sec"
+                            *ngIf="record_detail.receiver_type == 1 && record_detail.cooking_facility != 'none'"><span
+                                class="heading"></span><span
+                                class="title-field-sec">{{record_detail.cooking_facility}}</span></div>
+
+                        <div class="item ethnicity-field-sec" *ngIf="record_detail.receiver_type == 1"><span
+                                class="heading">Ethnicity: </span></div>
+                        <div class="item ethnicity-field-sec" *ngIf="record_detail.receiver_type == 1"><span
+                                class="heading"></span><span class="title-field-sec">{{record_detail.ethnicity}}</span>
+                        </div>
+
+                        <div class="item baby_item-field-sec" *ngIf="record_detail.formula_name"><span
+                                class="heading">Formula name:</span></div>
+                        <div class="item baby_item-field-sec" *ngIf="record_detail.formula_name"><span
+                                class="heading"></span><span
+                                class="title-field-sec">{{record_detail.formula_name}}</span></div>
+
+                        <div class="item baby_item-field-sec" *ngIf="record_detail.napies_size"><span
+                                class="heading">Nappies Size:</span></div>
+                        <div class="item baby_item-field-sec" *ngIf="record_detail.napies_size"><span
+                                class="heading"></span><span
+                                class="title-field-sec">{{record_detail.napies_size}}</span></div>
+
+                        <div class="item incomesource-field-sec" *ngIf="record_detail.income_source != ''"><span
+                                class="heading">Main Resource Of Income:</span></div>
+                        <div class="item incomesource-field-sec" *ngIf="record_detail.income_source != ''"><span
+                                class="heading"></span>
+                            <span class="referral_reason-field-sec">{{record_detail.income_source }}</span>
+                        </div>
+
+                        <div class="item referralservice-field-sec" *ngIf="record_detail.referral_service != ''"><span
+                                class="heading">Referral Service:</span></div>
+                        <div class="item referralservice-field-sec" *ngIf="record_detail.referral_service != ''"><span
+                                class="referral_reason-field-sec"><span
+                                class="heading"></span>{{record_detail.referral_service}}</span></div>
+
+                        <div class="item is_employed-field-sec" *ngIf="record_detail.is_employed != null"><span
+                                class="heading">Is anyone in the household employed? </span></div>
+                        <div class="item is_employed-field-sec" *ngIf="record_detail.is_employed != null"><span
+                                class="heading"></span><span class="title-field-sec"><ng-container
+                                    *ngIf="record_detail.is_employed == 1;else noHouseholdBlock">Yes</ng-container>
+                                <ng-template #noHouseholdBlock>No</ng-template> </span></div>
+
+                        <div class="item diet_items-field-sec"
+                            *ngIf="record_detail.receiver_type == 1 && record_detail.diet_items != '' && record_detail.diet_items != 'none'">
+                            <span class="heading">Food Items for different ethnicity or diet:</span>
+                        </div>
+                        <div class="item diet_items-field-sec"
+                            *ngIf="record_detail.receiver_type == 1 && record_detail.diet_items != '' && record_detail.diet_items != 'none'">
+                            <span class="heading"></span><span class="title-field-sec">{{record_detail.diet_items}}
+                            </span>
+                        </div>
+
+                        <div class="item toiletries-field-sec"
+                            *ngIf="record_detail.receiver_type == 1 && record_detail.toiletries != ''"><span
+                                class="heading">Toiletries, Cleaning products:</span></div>
+                        <div class="item toiletries-field-sec"
+                            *ngIf="record_detail.receiver_type == 1 && record_detail.toiletries != ''">
+                            <span class="heading"></span><span class="title-field-sec">{{ record_detail.toiletries
+                                }}</span>
+                        </div>
+
+                        <div class="item notes-field-sec"
+                            *ngIf="record_detail.notes != '' && record_detail.notes != null"><span
+                                class="heading">Internal Notes:</span></div>
+                        <div class="item notes-field-sec"
+                            *ngIf="record_detail.notes != '' && record_detail.notes != null"><span
+                                class="heading"></span><span class="title-field-sec">{{record_detail.notes}}</span>
+                        </div>
+
+                        <div class="item notesforcompany-field-sec"
+                            *ngIf="record_detail.notesforcompany != '' && record_detail.notesforcompany != null"><span
+                                class="heading">Referral Notes:</span></div>
+                        <div class="item notesforcompany-field-sec"
+                            *ngIf="record_detail.notesforcompany != '' && record_detail.notesforcompany != null"><span
+                                class="heading"></span><span
+                                class="title-field-sec">{{record_detail.notesforcompany}}</span></div>
+
+                        <div class="item spoken_languages-field-sec" *ngIf="record_detail.spoken_languages != ''"><span
+                                class="heading">Spoken Languages: </span></div>
+                        <div class="item spoken_languages-field-sec" *ngIf="record_detail.spoken_languages != ''"><span
+                                class="heading"></span><span
+                                class="title-field-sec">{{record_detail.spoken_languages}}</span></div>
+
+                        <div class="item allergies-field-sec" *ngIf="record_detail.allergies != ''"><span
+                                class="heading">Allergies (subject to availability):</span></div>
+                        <div class="item allergies-field-sec" *ngIf="record_detail.allergies != ''"><span
+                                class="heading"></span><span class="title-field-sec">{{record_detail.allergies}}</span>
+                        </div>
+
+                        <div class="item pet-field-sec" *ngIf="record_detail.cat != ''"><span
+                                class="heading">Cats</span></div>
+                        <div class="item pet-field-sec" *ngIf="record_detail.cat != ''"><span
+                                class="heading"></span><span class="title-field-sec">{{record_detail.cat}}</span></div>
+
+                        <div class="item pet-field-sec" *ngIf="record_detail.dog != ''"><span
+                                class="heading">Dogs</span></div>
+                        <div class="item pet-field-sec" *ngIf="record_detail.dog != ''"><span
+                                class="heading"></span><span class="title-field-sec">{{record_detail.dog}}</span></div>
+
+                        <div class="item pet-field-sec"
+                            *ngIf="record_detail.pet_name != '' && record_detail.pet_name != 'none'"><span
+                                class="heading">{{record_detail.pet_name}}</span></div>
+                        <div class="item pet-field-sec"
+                            *ngIf="record_detail.pet_name != '' && record_detail.pet_name != 'none'"><span
+                                class="heading"></span><span class="title-field-sec">{{record_detail.pet_number}}</span>
+                        </div>
+
+                        <!-- <div class="item plan-field-sec"
+                            *ngIf="record_detail.plan != '' && record_detail.plan != 'none'"><span
+                                class="heading">Plan:</span></div>
+                        <div class="item plan-field-sec"
+                            *ngIf="record_detail.plan != '' && record_detail.plan != 'none'"><span
+                                class="heading"></span><span class="title-field-sec">{{record_detail.plan
+                                |titlecase}}</span></div> -->
+
+
+                    </div>
+
+                </div>
+
+                <div id="accordion" class="accordion md-accordion details" style="margin-top: 25px;">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong>Parcel Deliver
+                                        Instrutions:</strong></span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="details">
+
+                    <div class="group">
+                        <div class="item confirm_referral_information-field-sec"><span class="heading">Confirm that the
+                                referral information will be used by foodbank checkbox: </span></div>
+                        <div class="item confirm_referral_information-field-sec"><span class="heading"></span><span
+                                class="title-field-sec">{{record_detail.confirm_referral_information? 'Checked' :
+                                'Unchecked'}}</span></div>
+
+
+
+                        <div class="item deliver_friday-field-sec"><span class="heading">The client made aware that
+                                deliveries are made on Friday checkbox:</span></div>
+                        <div class="item deliver_friday-field-sec"><span class="heading"></span><span
+                                class="title-field-sec">{{record_detail.deliver_friday? 'Checked' : 'Unchecked'}}</span>
+                        </div>
+
+                        <!-- <div class="item foodbank_note-field-sec" ><span class="heading">Food Bank Note:</span></div>
+                        <div class="item foodbank_note-field-sec" ><span class="heading"></span><span class="title-field-sec">{{record_detail.foodbank_note}}</span></div>
+                         -->
+                        <div class="item delivery_required-field-sec"><span class="heading">Delivery Required:</span>
+                        </div>
+                        <div class="item delivery_required-field-sec"><span class="heading"></span><span
+                                class="title-field-sec"><ng-container
+                                    *ngIf="record_detail.delivery_required == 1;else noDeliveryBlock">Yes</ng-container>
+                                <ng-template #noDeliveryBlock>No</ng-template> </span></div>
+
+                        <div class="item id_seen-field-sec"><span class="heading">Customer id has been seen: </span>
+                        </div>
+                        <div class="item id_seen-field-sec"><span class="heading"></span><span
+                                class="field-sec">{{record_detail.id_seen == 1? 'Yes' : 'No'}}</span></div>
+
+                        <div class="item address_seen-field-sec"><span class="heading">Customer address has been seen:
+                            </span></div>
+                        <div class="item address_seen-field-sec"><span class="heading"></span><span
+                                class="field-sec">{{record_detail.address_seen == 1? 'Yes' : 'No'}}</span></div>
+
+
+                        <div class="item foodbank_note-field-sec" *ngIf="record_detail.parcels_latest"><span
+                                class="heading">Last parcel {{record_detail.parcels_latest[0].pivot.type}}:</span></div>
+                        <div class="item foodbank_note-field-sec" *ngIf="record_detail.parcels_latest"><span
+                                class="heading"></span><span
+                                class="title-field-sec">{{record_detail.parcels_latest[0].pivot.created_at}}</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!--    <div class="details">
+                    <div class="group" *ngIf="record_detail">
+                        <div class="item"><span class="heading">Date: </span></div>
+                        <div class="item"><span class="heading"></span><span class="title-field-sec">{{record_detail.date | date:'mediumDate'}} </span></div>
+                    </div>
+                    
+                </div> -->
+                <!-- <div id="accordion" class="accordion md-accordion details">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+
+                            <span class="heading mb-0"><strong>Description:</strong>  </span>
+                        </div>
+                        
+                        <div class="card-body">
+                           
+                                <p>
+                                    {{record_detail.action}}
+                                </p>
+                           
+                        </div>
+                    </div>
+                </div> -->
+                <div class="d-flex justify-content-end" style="margin-top: 20Px;">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- <div class="modal" id="ViewDetailModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            
+            <div class="modal-header">View Client Details
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            
+            <div class="modal-body modal-view" *ngIf="record_detail">
+                <div id="accordion" class="accordion md-accordion details">
+                    <div class="card" *ngIf="this.authService.getWebSetting('package') == 'Schedule'">
+                        <div class="card-header" id="headingOne">
+                            <h5 class="mb-0">
+                                Delivery Schedule
+                                <a class="collapse-icon collapsed" data-toggle="collapse" href="#collapseOne" role="button" aria-expanded="false" aria-controls="collapse"></a>
+                            </h5>
+                        </div>
+                        <div id="collapseOne" class="collapse" aria-labelledby="headingOne" data-parent="#accordion">
+                            <div class="card-body">
+
+                                <div>
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Schedule Date</th>
+                                                <th>Status</th>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <ng-container *ngIf="receiver_schedule?.length;else emptyDRSMBlock">
+                                                <tr *ngFor="let row of receiver_schedule let i = index">
+                                                    <td>{{i+1}}</td>
+                                                    <td>{{row.schedule_date | date:'EEEE dd/MM/yyyy'}}</td>
+                                                    <td>
+                                                        <ng-container [ngSwitch]="row.parcel_status">
+                                                            <span class="btn-sm btn-primary" *ngSwitchCase="'0'">Pending</span>
+                                                            <span class="btn-sm btn-primary" *ngSwitchCase="null">Pending</span>
+                                                            <span class="btn-sm btn-success" *ngSwitchCase="'1'">Delivered</span>
+                                                            <span class="btn-sm btn-warning" *ngSwitchCase="'2'">No Answer</span>
+                                                            <span class="btn-sm btn-danger" *ngSwitchCase="'3'">Cancel</span>
+                                                        </ng-container>
+                                                    </td>
+
+                                                </tr>
+                                            </ng-container>
+                                            <ng-template #emptyDRSMBlock>
+                                                <tr>
+                                                    <td colspan="4">No Record Found</td>
+                                                </tr>
+                                            </ng-template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="accordion" class="accordion md-accordion details">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong>Personal Information:</strong></span></div> 
+                        </div>
+                    </div>
+                </div>
+                <div class="details">
+            
+                    <div class="group" *ngIf="record_detail.person">
+                        <div class="item" *ngIf="registration_date != null"><span class="heading">Registration Detail: </span></div>
+                        <div class="item" *ngIf="registration_date != null"><span class="heading"></span><span class="title-field-sec">{{record_detail.registration_date | date:'mediumDate'}}</span></div>
+                        
+                        <div class="item"><span class="heading">Name: </span></div>
+                        <div class="item"><span class="heading"></span><span class="title-field-sec">{{record_detail.person.title}} </span>{{record_detail.person.first_name}} {{record_detail.person.last_name}}</div>
+                        
+                        <div class="item"><span class="heading">Email: </span></div>
+                        <div class="item"><span class="heading"></span><span class="title-field-sec">{{record_detail.person.email}} </span></div>
+
+                        <div class="item"><span class="heading">phone: </span></div>
+                        <div class="item"><span class="heading"></span><span class="title-field-sec">{{record_detail.person.phone}} </span></div>
+
+                        <div class="item address-field-sec" *ngIf="record_detail.person"><span class="heading">Address: </span></div>
+                        <div class="item address-field-sec" *ngIf="record_detail.person"><span class="heading"></span><span class="title-field-sec">{{record_detail.person.line1}}  {{record_detail.person.line2}} </span></div>
+                        
+                        <div class="item gender-field-sec" *ngIf="record_detail.gender != null"><span class="heading">Gender: </span></div>
+                        <div class="item gender-field-sec"  *ngIf="record_detail.gender != null"><span class="heading"></span><span class="title-field-sec">{{record_detail.gender}}</span></div>
+                        
+                        <div class="item "><span class="heading">Client ID: </span></div>
+                        <div class="item "><span class="heading"></span><span class="id-field-sec">{{record_detail.id}}</span></div>
+
+                        <div class="item client_type-field-sec"  *ngIf="record_detail.type_name != ''"><span class="heading">Client Type:</span></div>
+                        <div class="item client_type-field-sec" *ngIf="record_detail.type_name != ''"><span class="heading"></span><span class="">{{record_detail.type_name == 'standered'?'Permanent':record_detail.type_name}}</span></div>
+                        
+                        <div class="item gender-field-sec" *ngIf="record_detail.person.postcode != null"><span class="heading">Postcode: </span></div>
+                        <div class="item gender-field-sec"  *ngIf="record_detail.person.postcode != null"><span class="heading"></span><span class="title-field-sec">{{record_detail.person.postcode}}</span></div>
+                        
+                       
+                    </div>
+                
+                </div>
+                <div id="accordion" class="accordion md-accordion details" *ngIf="record_detail.referrers?.length">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong>Referrer Details:</strong></span></div> 
+                        </div>
+                    </div>
+                </div>
+                <div class="details">
+                    
+                    <div class="group"  *ngIf="record_detail.referrers?.length">
+                        <div class="item"><span class="heading">Referred By: </span></div>
+                        <div class="item"><span class="heading"></span><span class="title-field-sec">{{record_detail.referrers[0].person.title}} </span>{{record_detail.referrers[0].person.first_name}} {{record_detail.referrers[0].person.last_name}}</div>
+                        
+                        <div class="item"><span class="heading"> Referrer Organisation: </span></div>
+                        <div class="item"><span class="heading"></span><span class="title-field-sec">{{record_detail.referrers[0].organization}}</span></div>
+
+                        <div class="item"><span class="heading">Email: </span></div>
+                        <div class="item"><span class="heading"></span><span class="title-field-sec">{{record_detail.referrers[0].person.email}} </span></div>
+
+                        <div class="item"><span class="heading">phone: </span></div>
+                        <div class="item"><span class="heading"></span><span class="title-field-sec">{{record_detail.referrers[0].person.phone}} </span></div>
+
+                        <div class="item service_start_time-field-sec"><span class="heading">Service Start: </span></div>
+                        <div class="item service_start_time-field-sec"><span class="heading"></span><span class="title-field-sec">{{record_detail.referrers[0].pivot.service_start_time | date:'mediumDate'}} </span></div>
+                        
+                        <div class="item service_start_time-field-sec"><span class="heading">Service End: </span></div>
+                        <div class="item service_start_time-field-sec"><span class="heading"></span><span class="title-field-sec">{{record_detail.referrers[0].pivot.service_end_time | date:'mediumDate'}}</span></div>
+                        
+
+                        <div class="item referral_reason-field-sec" *ngIf="record_detail.referrers[0].pivot.referral_reason != ''"><span class="heading">Referral Reason:</span></div>
+                        <div class="item referral_reason-field-sec" *ngIf="record_detail.referrers[0].pivot.referral_reason != ''"><span class="heading"></span><span class="title-field-sec">{{record_detail.referrers[0].pivot.referral_reason}}</span></div>
+                        
+                        
+                    </div>
+                
+                </div>
+                <div id="accordion" class="accordion md-accordion details" *ngIf="record_detail.referrers?.length">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong>Referral Details:</strong></span></div> 
+                        </div>
+                    </div>
+                </div>
+                <div class="row adults_male_female-field-sec">
+                    <div class="col-md-6">
+                        <label for="">Children in Household</label>
+                        <table class="adult-child-table table-striped" >
+                            <thead>
+                            <tr>
+                            <th>Age</th>
+                            <th>Male</th>
+                            <th>Female</th>
+                            <th>Total</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr >
+                            <td>0 – 4</td>
+                            <td>{{record_detail.male_child_0_4 && record_detail.male_child_0_4!= 0?record_detail.male_child_0_4:''}}</td>
+                            <td>{{record_detail.female_child_0_4 && record_detail.female_child_0_4 != 0 ?record_detail.female_child_0_4:''}}</td>
+                            <td>{{record_detail.child_0_4 ?record_detail.child_0_4:0}}</td>
+                            </tr>
+
+                            <tr >
+                                <td>5 – 11</td>
+                                <td>{{record_detail.male_child_5_11 && record_detail.male_child_5_11 != 0 ?record_detail.male_child_5_11:''}}</td>
+                                <td>{{record_detail.female_child_5_11 && record_detail.female_child_5_11 !=0 ?record_detail.female_child_5_11:''}}</td>
+                                <td>{{record_detail.child_5_11 ?record_detail.child_5_11:0}}</td>
+                            </tr>
+                            
+                            <tr >
+                                <td>12 – 16</td>
+                                <td>{{record_detail.male_child_12_16 && record_detail.male_child_12_16 !=0 ?record_detail.male_child_12_16:''}}</td>
+                                <td>{{record_detail.female_child_12_16 && record_detail.female_child_12_16 !=0 ?record_detail.female_child_12_16:''}}</td>
+                                <td>{{record_detail.child_12_16 ?record_detail.child_12_16:0}}</td>
+                            </tr>
+                            </tbody>
+                            </table>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="">Adults in Household</label>
+
+                        <table class="adult-child-table table-striped" >
+                                <thead>
+                                <tr>
+                                    <th>Age</th>
+                                    <th>Male</th>
+                                    <th>Female</th>
+                                    <th>Total</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr>
+                                    <td>17 – 24</td>
+                                    <td>{{record_detail.male_adult_17_24 && record_detail.male_adult_17_24 !=0 ?record_detail.male_adult_17_24:''}}</td>
+                                    <td>{{record_detail.female_adult_17_24 && record_detail.female_adult_17_24 !=0 ?record_detail.female_adult_17_24:''}}</td>
+                                    <td>{{record_detail.adult_17_24 ?record_detail.adult_17_24:0}}</td>
+                                </tr>
+                                <tr>
+                                    <td>25 – 64</td>
+                                    <td>{{record_detail.male_adult_25_64 && record_detail.male_adult_25_64 !=0 ?record_detail.male_adult_25_64:''}}</td>
+                                    <td>{{record_detail.female_adult_25_64 && record_detail.female_adult_25_64 !=0 ?record_detail.female_adult_25_64:''}}</td>
+                                    <td>{{record_detail.adult_25_64?record_detail.adult_25_64:0}}</td>
+                                </tr>
+                                <tr>
+                                    <td>65</td>
+                                    <td>{{record_detail.male_adult_65 && record_detail.male_adult_65 !=0 ?record_detail.male_adult_65:''}}</td>
+                                    <td>{{record_detail.female_adult_65 && record_detail.female_adult_65!=0?record_detail.female_adult_65:''}}</td>
+                                    <td>{{record_detail.adult_65?record_detail.adult_65:0}}</td>
+                                </tr>
+                                
+                        </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="row  adults-field-sec" style="margin-bottom: 25px;">
+                    <div class="col-md-6">
+                        <label for="">Children in Household</label>
+                        <table class="adult-child-table table-striped" >
+                            <thead>
+                            <tr>
+                            <th>Age</th>
+                            <th>Count</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr >
+                            <td>0 – 4</td>
+                            <td>{{record_detail.child_0_4 ?record_detail.child_0_4:0}}</td>
+                            
+                            </tr>
+
+                            <tr >
+                                <td>5 – 11</td>
+                                <td>{{record_detail.child_5_11 ?record_detail.child_5_11:0}}</td>
+                            </tr>
+                            
+                            <tr >
+                                <td>12 – 16</td>
+                                <td>{{record_detail.child_12_16 ?record_detail.child_12_16:0}}</td>
+                            </tr>
+                            </tbody>
+                            </table>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="">Adults in Household</label>
+
+                        <table class="adult-child-table table-striped" >
+                                <thead>
+                                <tr>
+                                    <th>Age</th>
+                                    <th>Count</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr>
+                                    <td>17 – 24</td>
+                                    <td>{{record_detail.adult_17_24 ?record_detail.adult_17_24:0}}</td>
+                                </tr>
+                                <tr>
+                                    <td>25 – 64</td>
+                                    <td>{{record_detail.adult_25_64 ?record_detail.adult_25_64:0}}</td>
+                                </tr>
+                                <tr>
+                                    <td>65</td>
+                                    <td>{{record_detail.adult_65 ?record_detail.adult_65:0}}</td>
+                                </tr>
+                                
+                        </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="details mb-0" style="
+                margin-top: 20px;">
+                    
+                    <div class="group">
+                        <div class="item cooking_facility-field-sec" *ngIf="record_detail.receiver_type == 1 && record_detail.cooking_facility != 'none'"><span class="heading">Cooking Facility: </span></div>
+                        <div  class="item cooking_facility-field-sec" *ngIf="record_detail.receiver_type == 1 && record_detail.cooking_facility != 'none'"><span class="heading"></span><span class="title-field-sec">{{record_detail.cooking_facility}}</span></div>
+                        
+                        <div class="item ethnicity-field-sec" *ngIf="record_detail.receiver_type == 1"><span class="heading">Ethnicity:  </span></div>
+                        <div class="item ethnicity-field-sec" *ngIf="record_detail.receiver_type == 1"><span class="heading"></span><span class="title-field-sec">{{record_detail.ethnicity}}</span></div>
+
+                        <div class="item baby_item-field-sec"  *ngIf="record_detail.formula_name"><span class="heading">Formula name:</span></div>
+                        <div class="item baby_item-field-sec"  *ngIf="record_detail.formula_name"><span class="heading"></span><span class="title-field-sec">{{record_detail.formula_name}}</span></div>
+
+                        <div class="item baby_item-field-sec"  *ngIf="record_detail.napies_size"><span class="heading">Nappies Size:</span></div>
+                        <div class="item baby_item-field-sec"  *ngIf="record_detail.napies_size"><span class="heading"></span><span class="title-field-sec">{{record_detail.napies_size}}</span></div>
+                        
+                        <div class="item incomesource-field-sec" *ngIf="record_detail.income_source != ''"><span class="heading">Main Resource Of Income:</span></div>
+                        <div class="item incomesource-field-sec" *ngIf="record_detail.income_source != ''"><span class="referral_reason-field-sec">{{record_detail.income_source}}</span></div>
+                        
+                        <div class="item referralservice-field-sec" *ngIf="record_detail.referral_service != ''"><span class="heading">Referral Service:</span></div>
+                        <div class="item referralservice-field-sec" *ngIf="record_detail.referral_service != ''"><span class="referral_reason-field-sec">{{record_detail.referral_service}}</span></div>
+                        
+                        <div class="item is_employed-field-sec" *ngIf="record_detail.is_employed != null"><span class="heading">Is anyone in the household employed? </span></div>
+                        <div class="item is_employed-field-sec" *ngIf="record_detail.is_employed != null"><span class="heading"></span><span class="title-field-sec"><ng-container *ngIf="record_detail.is_employed == 1;else noHouseholdBlock">Yes</ng-container>
+                            <ng-template #noHouseholdBlock>No</ng-template> </span></div>
+                        
+                        <div class="item diet_items-field-sec" *ngIf="record_detail.receiver_type == 1 && record_detail.diet_items != '' && record_detail.diet_items != 'none'" ><span class="heading">Food Items for different ethnicity or diet:</span></div>
+                        <div class="item diet_items-field-sec" *ngIf="record_detail.receiver_type == 1 && record_detail.diet_items != '' && record_detail.diet_items != 'none'" ><span class="heading"></span><span class="title-field-sec">{{record_detail.diet_items}} </span></div>
+                        
+                        <div class="item toiletries-field-sec" *ngIf="record_detail.receiver_type == 1 && record_detail.toiletries != ''"><span class="heading">Toiletries, Cleaning products:</span></div>
+                        <div class="item toiletries-field-sec" *ngIf="record_detail.receiver_type == 1 && record_detail.toiletries != ''"><span class="heading"></span><span class="title-field-sec">{{ record_detail.toiletries }}</span></div>
+                        
+                        <div class="item notes-field-sec" *ngIf="record_detail.notes != '' && record_detail.notes != null"><span class="heading">Internal Notes:</span></div>
+                        <div class="item notes-field-sec" *ngIf="record_detail.notes != '' && record_detail.notes != null"><span class="heading"></span><span class="title-field-sec">{{record_detail.notes}}</span></div>
+                        
+                        <div class="item notesforcompany-field-sec" *ngIf="record_detail.notesforcompany != '' && record_detail.notesforcompany != null"><span class="heading">Referral Notes:</span></div>
+                        <div class="item notesforcompany-field-sec" *ngIf="record_detail.notesforcompany != '' && record_detail.notesforcompany != null"><span class="heading"></span><span class="title-field-sec">{{record_detail.notesforcompany}}</span></div>
+                        
+                        <div class="item spoken_languages-field-sec" *ngIf="record_detail.spoken_languages != ''"><span class="heading">Spoken Languages: </span></div>
+                        <div class="item spoken_languages-field-sec" *ngIf="record_detail.spoken_languages != ''"><span class="heading"></span><span class="title-field-sec">{{record_detail.spoken_languages}}</span></div>
+                        
+                        <div class="item allergies-field-sec" *ngIf="record_detail.allergies != ''"><span class="heading">Allergies (subject to availability):</span></div>
+                        <div class="item allergies-field-sec" *ngIf="record_detail.allergies != ''"><span class="heading"></span><span class="title-field-sec">{{record_detail.allergies}}</span></div>
+                        
+                        <div class="item pet-field-sec" *ngIf="record_detail.cat != ''"><span class="heading">Cats</span></div>
+                        <div class="item pet-field-sec" *ngIf="record_detail.cat != ''"><span class="heading"></span><span class="title-field-sec">{{record_detail.cat}}</span></div>
+                        
+                        <div class="item pet-field-sec" *ngIf="record_detail.dog != ''"><span class="heading">Dogs</span></div>
+                        <div class="item pet-field-sec" *ngIf="record_detail.dog != ''"><span class="heading"></span><span class="title-field-sec">{{record_detail.dog}}</span></div>
+                        
+                        <div class="item pet-field-sec" *ngIf="record_detail.pet_name != '' && record_detail.pet_name != 'none'"><span class="heading">{{record_detail.pet_name}}</span></div>
+                        <div class="item pet-field-sec" *ngIf="record_detail.pet_name != '' && record_detail.pet_name != 'none'"><span class="heading"></span><span class="title-field-sec">{{record_detail.pet_number}}</span></div>
+                          
+                        
+                    </div>
+                
+                </div>
+
+               <div id="accordion" class="accordion md-accordion details" style="margin-top: 25px;">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong>Parcel Deliver Instrutions:</strong></span></div> 
+                        </div>
+                    </div>
+                </div>
+                <div class="details">
+                    
+                    <div class="group">
+                        <div class="item confirm_referral_information-field-sec" ><span class="heading">Confirm that the referral information will be used by foodbank checkbox: </span></div>
+                        <div class="item confirm_referral_information-field-sec" ><span class="heading"></span><span class="title-field-sec">{{record_detail.confirm_referral_information? 'Checked' : 'Unchecked'}}</span></div>
+                        
+                        
+
+                        <div class="item deliver_friday-field-sec" ><span class="heading">The client  made aware that deliveries are made on Friday checkbox:</span></div>
+                        <div class="item deliver_friday-field-sec" ><span class="heading"></span><span class="title-field-sec">{{record_detail.deliver_friday? 'Checked' : 'Unchecked'}}</span></div>
+                        
+                       
+                        <div class="item delivery_required-field-sec" ><span class="heading">Delivery Required:</span></div>
+                        <div class="item delivery_required-field-sec"><span class="heading"></span><span class="title-field-sec"><ng-container *ngIf="record_detail.delivery_required == 1;else noDeliveryBlock">Yes</ng-container>
+                        <ng-template #noDeliveryBlock>No</ng-template> </span></div>
+
+                        <div class="item id_seen-field-sec" ><span class="heading">Customer id has been seen: </span></div>
+                        <div class="item id_seen-field-sec" ><span class="heading"></span><span class="field-sec">{{record_detail.id_seen == 1? 'Yes' : 'No'}}</span></div>
+
+                        <div class="item address_seen-field-sec" ><span class="heading">Customer address has been seen: </span></div>
+                        <div class="item address_seen-field-sec" ><span class="heading"></span><span class="field-sec">{{record_detail.address_seen == 1? 'Yes' : 'No'}}</span></div>
+
+
+                        <div class="item foodbank_note-field-sec" *ngIf="record_detail.parcels_latest"><span class="heading">Last parcel {{record_detail.parcels_latest[0].pivot.type}}:</span></div>
+                        <div class="item foodbank_note-field-sec" *ngIf="record_detail.parcels_latest"><span class="heading"></span><span class="title-field-sec">{{record_detail.parcels_latest[0].pivot.created_at}}</span></div>
+                        
+                    </div>
+
+                </div>
+
+        
+                <div class="d-flex justify-content-end" style="margin-top: 20Px;">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">close</button>
+                </div>
+            </div>
+              
+        </div>
+    </div>
+</div> -->
+
+
+
+
+<div class="modal" id="listScheduleModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">Schedule
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body" style="padding:0;">
+                <div class="">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Schedule Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ng-container *ngIf="receiverSchedules?.length;else emptyLSMBlock">
+                                <tr *ngFor="let row of receiverSchedules let i = index">
+                                    <td>{{i+1}}</td>
+                                    <td>{{row.schedule_date | date:'dd/MM/yyyy'}}</td>
+                                    <td>
+                                        <ng-container [ngSwitch]="row.parcel_status">
+                                            <span class="btn-sm btn-primary" *ngSwitchCase="'0'">Pending</span>
+                                            <span class="btn-sm btn-success" *ngSwitchCase="'1'">Delivered</span>
+                                            <span class="btn-sm btn-warning" *ngSwitchCase="'2'">No Answer</span>
+                                            <span class="btn-sm btn-danger" *ngSwitchCase="'3'">Cancel</span>
+                                        </ng-container>
+                                    </td>
+                                </tr>
+                            </ng-container>
+                            <ng-template #emptyLSMBlock>
+                                <tr>
+                                    <td colspan="3">No Record Found</td>
+                                </tr>
+                            </ng-template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal" id="addNewReferralModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">Add new Referral
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-section">
+                    <form [formGroup]="NewReferralForm" *ngIf="record_detail.referrers">
+                        <input type="hidden" formControlName="receiver_id">
+                        <input type="hidden" formControlName="referrer_id">
+                            <div class="row">
+                                <div class="col-md-6 col-12 mb15 form-group">
+                            <label for="title">Title</label>
+                            <select formControlName="title" id="title" class="form-control">
+                                <option value="Mr">Mr</option>
+                                <option value="Mrs">Mrs</option>
+                                <option value="Ms">Ms</option>
+                                <option value="Miss">Miss</option>
+                           </select>
+                        </div>
+                             <!-- <div class="form-control-feedback">
+                                <span *ngIf="!fbc.title.valid && fbc.title.touched">The Title field is required.</span>
+                            </div> -->
+                        <div class="col-md-6 col-12 mb15 form-group">
+                            <label for="first_name">First Name</label>
+                            <input formControlName="first_name" type="text" id="first_name" class="form-control" disabled> 
+                            <!-- <div class="form-control-feedback">
+                                <span *ngIf="!fbc.first_name.valid && fbc.first_name.touched">The First name field is required.</span>
+                            </div> -->
+                        </div>
+                        <div class="col-md-6 col-12 mb15 form-group"  >
+                            <label for="first_name">Last Name</label>
+                            <input formControlName="last_name" type="text" id="last_name" class="form-control" disabled>
+                            <!-- <div class="form-control-feedback">
+                                <span *ngIf="!fbc.last_name.valid && fbc.last_name.touched">The Last name field is required.</span>
+                            </div> -->
+                        </div>
+                        <div class="col-md-6 col-12 mb15 form-group"  >
+                            <label for="email">Email</label>
+                            <input formControlName="email" type="text" id="email" class="form-control" disabled>
+                            <!-- <div class="form-control-feedback">
+                                <span *ngIf="!fbc.email.valid && fbc.email.touched">Please enter valid email.</span>
+                            </div> -->
+                        </div>
+                    </div>
+
+                        <!-- <div class="form-group ">
+                            <label for="phone">Contact Number <small>(Include area code if using a landline number)</small><span>*</span></label>
+                            <div class="input-groups">
+                                <div class="item">
+                                    <input formControlName="phone" type="text" id="phone" class="form-control">
+                                   <div class="form-control-feedback"> <span *ngIf="fbc.phone.errors?.required && fbc.phone.touched">The Contact number field is required.</span> <span *ngIf="fbc.phone.errors?.InvalidTelephone">Please provide a valid contact number.</span> </div> 
+                                </div>
+                                <div class="form-check-inline item">
+                                    <label class="form-check-label">
+                            <input formControlName="is_referrer_number" type="checkbox" [value]="1" class="form-check-input" (change)="isReferrerNumber($event)">
+                            Use Referrer Number </label>
+                                </div>
+                            </div>
+                        </div>
+                     -->
+
+                    <div class="form-group">
+                        <label for="line1">Address<span>*</span></label>
+                        <input formControlName="line1" type="text" id="line1" class="form-control">
+                        <div class="form-control-feedback">
+                            <span *ngIf="!fbc.line1.valid && fbc.line1.touched">The Address field is required.</span>
+                        </div>
+                    </div>
+                    <div *ngIf="!wardslist || wardslist.length === 0"  class="form-group">
+                        <label for="line2">Ward<span>*</span></label>
+                        <input formControlName="line2" type="text" id="line2" class="form-control">
+                        <div class="form-control-feedback"> <span *ngIf="!fbc.line2.valid && fbc.line2.touched">The Ward field is required.</span> </div>
+                    </div>
+        
+                    <div *ngIf="wardslist && wardslist.length > 0" class="form-group individual-referrers">
+                        <label for="line2">Ward<span>*</span></label>
+                        <select2 name="line2" [data]="wardslist" [value]="startValueWard" ngDefaultControl formControlName="line2" (valueChanged)="selectedWardValue($event, 'line2', editReceiverForm)"></select2>
+                        <span class="error" *ngIf="!NewReferralForm.get('line2').valid && NewReferralForm.get('line2').touched">The ward is required</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="city">City/town<span>*</span></label>
+                        <input formControlName="city" type="text" id="city" class="form-control">
+                        <div class="form-control-feedback">
+                            <span *ngIf="!fbc.city.valid && fbc.city.touched">The City/town field is required.</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="postcode">Postcode<span>*</span></label>
+                        <input formControlName="postcode" type="text" id="postcode" class="form-control">
+                        <div class="form-control-feedback">
+                            <span *ngIf="fbc.postcode.errors?.required && fbc.postcode.touched">The Postcode field is required.</span>
+                            <span *ngIf="fbc.postcode.errors?.InvalidPostcode">Please enter a valid postcode.</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="title">Gender<span>*</span></label>
+                        <select formControlName="gender" id="gender" class="form-control">
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                  </select>
+                        <div class="form-control-feedback">
+                            <span *ngIf="!fbc.gender.valid && fbc.gender.touched">The Gender field is required.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group" formArrayName="cooking_facility">
+                        <label>Cooking facilities available<span>*</span></label>
+                        <div class="form-check-inline" *ngFor="let cf of cookingFacilitiesData; let i = index">
+                            <label class="form-check-label">
+                      <input type="checkbox" [value]="cf.value" class="form-check-input" (click)="onCookingFacilityunChecked($event)"  (change)="onCookingFacilityChecked($event)" [checked]="cf.checked">
+                      {{cf.name}}
+                    </label>
+                        </div>
+                        <div class="form-control-feedback">
+                            <span *ngIf="cookingFacilityError && checkCookingFacilityTouched()">Atleast one field is required.</span>
+                        </div>
+                    </div>
+        
+                    <div class="form-group" *ngIf="cookingFaciltyOther === 'other'">
+                        <label for="other_cooking_name">What is cooking facilities type<span>*</span></label>
+                        <input formControlName="other_cooking_name" name="other_cooking_name" type="text" id="other_cooking_name" placeholder="eg. Refrigerator,Chopping Board,Toaster....." class="form-control">
+                    
+                    </div>
+                    <div class="form-group" formArrayName="toiletries">
+                        <label><strong>Toiletries, Cleaning products required?</strong></label>
+                        <div class="form-check-inline" *ngFor="let cf of toiletriesData; let i = index">
+                            <label class="form-check-label">
+                      <input type="checkbox" [value]="cf.value" class="form-check-input" (change)="onCheckboxCheckeds($event, 'toiletries', toiletriesData)" [checked]="cf.checked">
+                      {{cf.name}} </label>
+                        </div>
+                    </div>
+                    <div class="form-group" formArrayName="diet_items">
+                        <label><strong>Do they require food items suitable for different ethnicity or diet ?</strong><span>*</span></label>
+                        <div class="form-check-inline" *ngFor="let cf of dietItemsData; let i = index">
+                            <label class="form-check-label">
+                      <input type="checkbox" [value]="cf.value" class="form-check-input" (change)="onCheckboxCheckeds($event, 'diet_items', dietItemsData)" [checked]="cf.checked">
+                      {{cf.name}} </label>
+                        </div>
+                        <div class="form-control-feedback">
+                           
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" formArrayName="diet_items" >
+                        <label><strong>Do they require food items suitable for different ethnicity or diet ?</strong></label>
+                        <div class="form-check-inline" *ngFor="let cf of dietItemsData; let i = index">
+                            <label class="form-check-label">
+                    <input type="checkbox" [value]="cf.value" class="form-check-input" (change)="onCheckboxChecked($event, 'diet_items', dietItemsData)" [checked]="cf.checked">
+                    {{cf.name}} </label>
+                        </div>
+                    </div>
+                    <div class="form-group" >
+                        <label for="allergies">Allergies (subject to availability)</label>
+                        <input formControlName="allergies" type="text" id="allergies" class="form-control">
+                    </div>
+                    <div class="form-group individual-block">
+                        <label for="notes">Notes For FoodBank</label>
+                        <textarea formControlName="notesforcompany" id="notesforcompany" class="form-control"></textarea>
+                    </div>	
+                  
+                    <div class="form-group">
+                    
+                        <div class="form-check-inline">
+                            <label class="form-check-label">
+                                <input type="checkbox"  name="deliver_friday" (click)="firdayConfirm($event)"  class="form-check-input" formControlName="deliver_friday" id="confirm_referral_information">
+                                <strong>Has the client been made aware that deliveries are made on Friday?</strong>
+                                <span>*</span></label>
+                    </div>
+                    <!-- <pre>
+                        {{fbc.confirm_referral_information}}
+                    </pre> -->
+                    <div class="form-control-feedback">
+                        <!-- <span *ngIf="fbc.deliver_friday.errors?.required">Please confirm the referral information</span> -->
+                      </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="parcel_devliver_Instructions">Instructions for where to leave parcels if the client is not at home?</label>
+                    <input formControlName="parcel_devliver_Instructions" name="parcel_devliver_Instructions" type="text" id="parcel_devliver_Instructions" class="form-control">
+                </div>
+
+
+
+                <div class="no_male_femal_adults" style="display: none;">
+                    <div class="form-group">
+                        <label><strong>Adults in Household</strong></label>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                <label>17 – 24 yrs</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                              <button type="button" class="btn-number" data-type="minus" data-field="adult_17_24"><i class="fa fas fa-minus"></i></button>
+                          </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="adult_17_24" type="number" id="adult_17_24" class="adult_17_24" min="0" oninput="validity.valid||(value='');">
+                                    </div>
+                                    <span class="input-group-btn">
+                              <button type="button" class="btn-number" data-type="plus" data-field="adult_17_24"><i class="fa fas fa-plus"></i></button>
+                          </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>25 – 64 yrs</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                              <button type="button" class="btn-number" data-type="minus" data-field="adult_25_64"><i class="fa fas fa-minus"></i></button>
+                          </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="adult_25_64" type="number" id="adult_25_64" class="adult_25_64" min="0" oninput="validity.valid||(value='');">
+                                    </div>
+                                    <span class="input-group-btn">
+                              <button type="button" class="btn-number" data-type="plus" data-field="adult_25_64"><i class="fa fas fa-plus"></i></button>
+                          </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>65+ yrs </label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                              <button type="button" class="btn-number" data-type="minus" data-field="adult_65"><i class="fa fas fa-minus"></i></button>
+                          </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="adult_65" type="number" id="adult_65" class="adult_65" min="0" oninput="validity.valid||(value='');">
+                                    </div>
+                                    <span class="input-group-btn">
+                              <button type="button" class="btn-number" data-type="plus" data-field="adult_65"><i class="fa fas fa-plus"></i></button>
+                          </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="adults_male_female" >
+                    <div class="form-group">
+                        <label><strong>Adults in Household</strong></label>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                <label>17 – 24 yrs</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="adult_17_24_0"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="adult_17_24" type="number" id="adult_17_24_0" class="adult_17_24_0" min="0" oninput="validity.valid||(value='');" (change)="buttonAdult_17_24($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="adult_17_24_0"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>Male</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="male_adult_17_24" [disabled]="button_minus_male_adult_17_24"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="male_adult_17_24" type="number" id="male_adult_17_24" name="male_adult_17_24"  class="male_adult_17_24" min="0" oninput="validity.valid||(value='');" (change)="maleAdultValue_17_24($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="male_adult_17_24" [disabled]="button_add_male_adult_17_24"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>Female</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="female_adult_17_24" [disabled]="button_minus_female_adult_17_24"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="female_adult_17_24" type="number" id="female_adult_17_24" name="female_adult_17_24" class="female_adult_17_24" min="0" oninput="validity.valid||(value='');" (change)="femaleAdultValue_17_24($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="female_adult_17_24" [disabled]="button_add_female_adult_17_24"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+        
+        
+                    <div class="form-group">
+                        <!-- <label><strong>Adults in Household</strong></label> -->
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                <label>25 – 64 yrs</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="adult_25_64_0"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="adult_25_64" type="number" id="adult_25_64_0" class="adult_25_64_0" min="0" oninput="validity.valid||(value='');" (change)="buttonAdult_25_64($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="adult_25_64_0" ><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>Male</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="male_adult_25_64" [disabled]="button_minus_male_adult_25_64"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="male_adult_25_64" type="number" id="male_adult_25_64" class="male_adult_25_64" min="0" oninput="validity.valid||(value='');" (change)="maleAdultValue_25_64($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="male_adult_25_64" [disabled]="button_add_male_adult_25_64"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>Female</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="female_adult_25_64" [disabled]="button_minus_female_adult_25_64"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="female_adult_25_64" type="number" id="female_adult_25_64" class="female_adult_25_64" min="0" oninput="validity.valid||(value='');" (change)="femaleAdultValue_25_64($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="female_adult_25_64" [disabled]="button_add_female_adult_25_64"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+        
+                    <div class="form-group" >
+                        <!-- <label><strong>Adults in Household</strong></label> -->
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                <label>65+ yrs</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="adult_65_0"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="adult_65" type="number" id="adult_65_0" class="adult_65_0" min="0" oninput="validity.valid||(value='');" (change)="buttonAdult_65($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="adult_65_0"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>Male</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="male_adult_65" [disabled]="button_minus_male_adult_65"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="male_adult_65" type="number" id="male_adult_65" class="male_adult_65" min="0" oninput="validity.valid||(value='');" (change)="maleAdultValue_65($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="male_adult_65" [disabled]="button_add_male_adult_65"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>Female</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="female_adult_65" [disabled]="button_minus_female_adult_65"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="female_adult_65" type="number" id="female_adult_65" class="female_adult_65" min="0" oninput="validity.valid||(value='');" (change)="femaleAdultValue_65($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="female_adult_65" [disabled]="button_add_female_adult_65"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+                <div class="no_male_female_child" style="display: none;">
+        
+                    <div class="form-group" >
+                        <label><strong>Children in Household</strong></label>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                <label>0 - 4 yrs</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                              <button type="button" class="btn-number" data-type="minus" data-field="child_0_4"><i class="fa fas fa-minus"></i></button>
+                          </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="child_0_4" type="number" id="child_0_4" class="child_0_4" min="0" oninput="validity.valid||(value='');">
+                                    </div>
+                                    <span class="input-group-btn">
+                              <button type="button" class="btn-number" data-type="plus" data-field="child_0_4"><i class="fa fas fa-plus"></i></button>
+                          </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>5 - 11 yrs</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                              <button type="button" class="btn-number" data-type="minus" data-field="child_5_11"><i class="fa fas fa-minus"></i></button>
+                          </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="child_5_11" type="number" id="child_5_11" class="child_5_11" min="0" oninput="validity.valid||(value='');">
+                                    </div>
+                                    <span class="input-group-btn">
+                              <button type="button" class="btn-number" data-type="plus" data-field="child_5_11"><i class="fa fas fa-plus"></i></button>
+                          </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>12 - 16 yrs </label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                              <button type="button" class="btn-number" data-type="minus" data-field="child_12_16"><i class="fa fas fa-minus"></i></button>
+                          </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="child_12_16" type="number" id="child_12_16" class="child_12_16" min="0" oninput="validity.valid||(value='');">
+                                    </div>
+                                    <span class="input-group-btn">
+                              <button type="button" class="btn-number" data-type="plus" data-field="child_12_16"><i class="fa fas fa-plus"></i></button>
+                          </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+                <div class="children_male_female">
+        
+                    <div class="form-group" >
+                        <label><strong>Children in Household</strong></label>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                <label>0 - 4 yrs</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="child_0_4_0"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="child_0_4" type="number" id="child_0_4_0" class="child_0_4_0" min="0" oninput="validity.valid||(value='');" (change)="buttonChild_0_4($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="child_0_4_0"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>Male</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="male_child_0_4" [disabled]="button_minus_male_child_0_4"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="male_child_0_4" type="number" id="male_child_0_4" class="male_child_0_4" min="0" oninput="validity.valid||(value='');" (change)="maleChildValue_0_4($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="male_child_0_4" [disabled]="button_add_male_child_0_4"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>female</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="female_child_0_4" [disabled]="button_minus_female_child_0_4"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="female_child_0_4" type="number" id="female_child_0_4" class="female_child_0_4" min="0" oninput="validity.valid||(value='');" (change)="femaleChildValue_0_4($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="female_child_0_4" [disabled]="button_add_female_child_0_4"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+        
+                    <div class="form-group" >
+                        <!-- <label><strong>Children in Household</strong></label> -->
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                <label>5 - 11 yrs</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="child_5_11_0"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="child_5_11" type="number" id="child_5_11_0" class="child_5_11_0" min="0" oninput="validity.valid||(value='');" (change)="buttonChild_5_11($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="child_5_11_0"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>Male</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="male_child_5_11" [disabled]="button_minus_male_child_5_11"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="male_child_5_11" type="number" id="male_child_5_11" class="male_child_5_11" min="0" oninput="validity.valid||(value='');" (change)="maleChildValue_5_11($event)" >
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="male_child_5_11" [disabled]="button_add_male_child_5_11"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>Female</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="female_child_5_11" [disabled]="button_minus_female_child_5_11"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="female_child_5_11" type="number" id="female_child_5_11" class="female_child_5_11" min="0" oninput="validity.valid||(value='');" (change)="femaleChildValue_5_11($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="female_child_5_11" [disabled]="button_add_female_child_5_11"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+        
+                    <div class="form-group">
+                        <!-- <label><strong>Children in Household</strong></label> -->
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                <label>12 - 16 yrs </label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="child_12_16_0"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="child_12_16" type="number" id="child_12_16_0" class="child_12_16_0" min="0" oninput="validity.valid||(value='');" (change)="buttonChild_12_16($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="child_12_16_0"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>Male</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="male_child_12_16" [disabled]="button_minus_male_child_12_16"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="male_child_12_16" type="number" id="male_child_12_16" class="male_child_12_16" min="0" oninput="validity.valid||(value='');" (change)="maleChildValue_12_16($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="male_child_12_16" [disabled]="button_add_male_child_12_16"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label>Female</label>
+                                <div class="input-group qty-select">
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="minus" data-field="female_child_12_16" [disabled]="button_minus_female_child_12_16"><i class="fa fas fa-minus"></i></button>
+                        </span>
+                                    <div class="input-number form-control">
+                                        <input formControlName="female_child_12_16" type="number" id="female_child_12_16" class="female_child_12_16" min="0" oninput="validity.valid||(value='');" (change)="femaleChildValue_12_16($event)">
+                                    </div>
+                                    <span class="input-group-btn">
+                            <button type="button" class="btn-number" data-type="plus" data-field="female_child_12_16"  [disabled]="button_add_female_child_12_16"><i class="fa fas fa-plus"></i></button>
+                        </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" formArrayName="baby_item" >
+                    <label><strong>Which baby items Required</strong></label>
+                    <div class="form-check-inline" *ngFor="let cf of babyItem; let i = index">
+                        <label class="form-check-label">
+                <input  type="checkbox" [value]="cf.value" (change)="babyItemValue($event)" class="form-check-input"  [checked]="cf.checked">
+                {{cf.name}} </label>
+                    </div>
+                </div>
+
+                <div *ngIf="baby_item_value_formula === 'formula'">
+                    <!-- <div> -->
+                <div class="form-group"  >
+                    <label for="baby_formula_name">Formula<span>*</span></label>
+                    <input formControlName="baby_formula_name" name="baby_formula_name" type="text" id="baby_formula_name" placeholder="eg. Bobbie Organic Infant Formula,Similac 360 Total Care Infant Formula,Enfamil Gentlease Infant Formula....." class="form-control">
+                    <div class="form-control-feedback">
+                        <span *ngIf="fbc.baby_formula_name.errors?.required ">Please Specify the formula</span>
+                      </div>
+                </div>
+            </div>
+                <div class="form-group"  *ngIf="baby_item_value_nappies === 'napies'">
+                    <!-- <div class="form-group"> -->
+                    <label for="baby_napies_size">Nappies size<span>*</span></label>
+                    <input formControlName="baby_napies_size" name="baby_napies_size" type="number" id="baby_napies_size" min="0" class="form-control">
+                    <div class="form-control-feedback">
+                        <span *ngIf="fbc.baby_napies_size.errors?.required">Please Specify the nappy size</span>
+                      </div>
+            </div>
+
+
+
+
+            <div class="form-group">
+                <label for="pet">Pets</label>
+                <!-- <select formControlName="pet" name="pet" class="form-control" id="pet" [(ngModel)]="selectedPetOption"  (change)="updatepetInformationVal($event)">
+          <option value="{{pet.value}}"   *ngFor="let pet of petData"  selected="{{pet.selected}}">{{pet.name}}</option>
+        </select> -->
+        <div class="form-check-inline" *ngFor="let cf of petData; let i = index">
+            <label class="form-check-label">
+    <input  type="checkbox" [value]="cf.value" (change)="updatepetInformationVal($event)" class="form-check-input"  [checked]="cf.checked">
+    {{cf.name}} </label>
+        </div>
+                <!-- <div class="form-control-feedback"> <span *ngIf="!fbc.ethnicity.valid && fbc.ethnicity.touched">The Ethnicity field is required.</span> </div> -->
+            </div>
+
+
+            <div class="form-group" *ngIf="checked_cats === 'cats'">
+                <label>No. of cats</label>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        <!-- <label>0 - 4 yrs</label> -->
+                        <div class="input-group qty-select">
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="minus" data-field="cat"><i class="fa fas fa-minus"></i></button>
+				</span>
+                            <div class="input-number form-control">
+                                <input formControlName="cat" name="cat" type="number" id="cat" class="cat" min="0" oninput="validity.valid||(value='');">
+                            </div>
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="plus" data-field="cat"><i class="fa fas fa-plus"></i></button>
+				</span>
+                        </div>
+                    </div>
+                 
+                </div>
+            </div>
+
+            <div class="form-group" *ngIf="checked_dogs === 'dogs'">
+                <label>No. of dogs</label>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        <!-- <label>0 - 4 yrs</label> -->
+                        <div class="input-group qty-select">
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="minus" data-field="dog"><i class="fa fas fa-minus"></i></button>
+				</span>
+                            <div class="input-number form-control">
+                                <input formControlName="dog" name="dog" type="number" id="dog" class="dog" min="0" oninput="validity.valid||(value='');">
+                            </div>
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="plus" data-field="dog"><i class="fa fas fa-plus"></i></button>
+				</span>
+                        </div>
+                    </div>
+                 
+                </div>
+            </div>
+            <div class="form-group" *ngIf="checked_pet_other === 'other'">
+                <label for="other_pet_name">What is pet type<span>*</span></label>
+                <input formControlName="other_pet_name" name="other_pet_name" type="text" id="other_pet_name" class="form-control">
+            </div>
+            
+            <div class="form-group" *ngIf="checked_pet_other === 'other'">
+                <label>No. of pets</label>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        <!-- <label>0 - 4 yrs</label> -->
+                        <div class="input-group qty-select">
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="minus" data-field="other_pet"><i class="fa fas fa-minus"></i></button>
+				</span>
+                            <div class="input-number form-control">
+                                <input formControlName="other_pet" name="other" type="number" id="other_pet" class="other_pet" min="0" oninput="validity.valid||(value='');">
+                            </div>
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="plus" data-field="other_pet"><i class="fa fas fa-plus"></i></button>
+				</span>
+                        </div>
+                    </div>
+                 
+                </div>
+            </div>
+
+            <div class="form-group" *ngIf="EthnicityRequired == 0">
+                <label for="ethnicity">Ethnicity<span>*</span></label>
+                <select formControlName="ethnicity" class="form-control">
+            <option value="{{ethnicity}}" *ngFor="let ethnicity of EthnicityData">{{ethnicity}}</option>
+          </select>
+                <div class="form-control-feedback"> <span *ngIf="!fbc.ethnicity.valid && fbc.ethnicity.touched">The Ethnicity field is required.</span> </div>
+            </div>
+            <div class="form-group" *ngIf="SpokenLanguages == 0">
+                <label for="spoken_languages">Spoken Languages</label>
+                <input formControlName="spoken_languages" type="text" id="spoken_languages" class="form-control">
+            </div>
+
+                        <div class="row form-group">
+
+                            <div class="col-md-6 col-12 mb15">
+                                <label for="service_time">Service Start Date<span>*</span></label>
+                                <input formControlName="service_start_time" [bsConfig]="{containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false}" [minDate]="record_detail.referrers[0].pivot.service_end_time" bsDatepicker readonly placeholder="DD-MM-YYYY"
+                                    id="service_start_time" class="form-control">
+                                <div class="form-control-feedback"> <span *ngIf="!NewReferralForm.get('service_start_time').valid && NewReferralForm.get('service_start_time').touched">The Service Start Date field is required.</span> </div>
+                            </div>
+                            <div class="col-md-6 col-12 mb15">
+                                <label for="service_time">No. of weeks service required<span>*</span></label>
+                                <input formControlName="service_time" type="text" id="service_time" class="form-control">
+                                <div class="form-control-feedback"> <span *ngIf="NewReferralForm.get('service_time').errors?.required && NewReferralForm.get('service_time').touched">The Service Require Time field is required.</span> <span *ngIf="NewReferralForm.get('service_time').errors?.pattern">Only numeric value required.</span>
+                                    <span *ngIf="NewReferralForm.get('service_time').errors?.max && NewReferralForm.get('service_time').touched">The Service time should be no more than {{max_referral_service_limit}}.</span></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Is anyone in the household employed?<span>*</span>  (This is for data purpose only and will not affect the decision to accept your client)</label>
+                            <div class="form-check-inline">
+                                <label class="form-check-label">
+                          <input type="radio" class="form-check-input" name="is_employed" formControlName="is_employed" [value]="1">
+                          Yes 
+                        </label>
+                            </div>
+                            <div class="form-check-inline">
+                                <label class="form-check-label">
+                          <input type="radio" class="form-check-input" name="is_employed" formControlName="is_employed" [value]="0">
+                          No 
+                        </label>
+                            </div>
+                            <div class="form-control-feedback">
+                                <span *ngIf="fbc.is_employed.errors?.required">Please select delivery option</span>
+                            </div>
+                        </div>
+                            <div class="form-group" formArrayName="referral_reason">
+                                <label><strong>Main reason for support</strong><span>*</span></label>
+                                <div class="form-check-inline" *ngFor="let cf of referralReasonsData; let i = index">
+                                    <label class="form-check-label">
+                    <input type="checkbox" [value]="cf.value" class="form-check-input" (change)="onCheckboxChecked($event, 'referral_reason')" [checked]="cf.checked">
+                    {{cf.name}} </label>
+                                </div>
+                            </div>
+                        <div class="form-actions d-flex">
+                            <button type="button" class="btn btn-success btn-save-delivery" (click)="NewReferralSubmit()" [disabled]="!NewReferralForm.valid">Done</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal" id="ReferralHistoryModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">Referral History
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body" style="padding:0;">
+                <div class="">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Service Date</th>
+                                <th>Support Reason</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ng-container *ngIf="record_detail.referrers?.length;else emptyRBlock">
+                                <tr *ngFor="let row of record_detail.referrers let i = index">
+                                    <td>{{row.pivot.service_start_time | date:'mediumDate'}} - {{row.pivot.service_end_time | date:'mediumDate'}}</td>
+                                    <td>{{row.pivot.referral_reason}}</td>
+                                    <td>
+                                        <ng-container *ngIf="row.pivot.status == 0 && row.pivot.admin_approval == 1 && row.pivot.service_end_time < today;else inCompleteBlock">
+                                            <span class="btn-sm btn-success">Completed</span>
+                                        </ng-container>
+                                        <ng-template #inCompleteBlock>
+                                            <ng-container #inCompleteBlock [ngSwitch]="row.pivot.status"><span class="btn-sm btn-success" *ngSwitchCase="'1'">Active</span> <span class="btn-sm btn-warning" *ngSwitchCase="'0'">Inactive</span></ng-container>
+                                        </ng-template>
+                                    </td>
+                                    <td>
+                                        <ng-container *ngIf="row.pivot.admin_approval == 0 && row.pivot.status == 0 && i > 0">
+                                            <button type="button" title="Delete" (click)="deleteReferral(row.pivot.id)" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
+                                        </ng-container>
+                                    </td>
+                                </tr>
+                            </ng-container>
+                            <ng-template #emptyRBlock>
+                                <tr>
+                                    <td colspan="4">No Record Found</td>
+                                </tr>
+                            </ng-template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

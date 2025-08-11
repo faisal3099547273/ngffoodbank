@@ -1,0 +1,475 @@
+<div class="breadcrumb-section">
+    <div class="container">
+        <h4>Client Management</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a [routerLink]="['../../../']">Home</a></li>
+                <li class="breadcrumb-item"><a [routerLink]="['../']">Client Management</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Add Client</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<div class="container main-container">
+	<p>Please fill in the referral form below to refer the customer. Once form is submitted, you will receive an email confirming receipt of your referral and another email once the referral is approved.</p>
+    <form [formGroup]="addReceiverForm">
+        <div class="form-section">
+            <div class="form-group">
+                <label for="title">Title<span>*</span></label>
+                <select formControlName="title" id="title" class="form-control">
+			<option value="Mr">Mr</option>
+			<option value="Mrs">Mrs</option>
+			<option value="Ms">Ms</option>
+			<option value="Miss">Miss</option>
+		</select>
+                <div class="form-control-feedback">
+                    <span *ngIf="!fbc.title.valid && fbc.title.touched">The Title field is required.</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="first_name">First Name<span>*</span></label>
+                <input formControlName="first_name" type="text" id="first_name" class="form-control">
+                <div class="form-control-feedback">
+                    <span *ngIf="!fbc.first_name.valid && fbc.first_name.touched">The First name field is required.</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="first_name">Last Name<span>*</span></label>
+                <input formControlName="last_name" type="text" id="last_name" class="form-control">
+                <div class="form-control-feedback">
+                    <span *ngIf="!fbc.last_name.valid && fbc.last_name.touched">The Last name field is required.</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input formControlName="email" type="text" id="email" class="form-control">
+                <div class="form-control-feedback">
+                    <span *ngIf="!fbc.email.valid && fbc.email.touched">Please enter valid email.</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="phone">Contact Number <small>(Include area code if using a landline number)</small><span>*</span></label>
+                <div class="input-groups">
+                    <div class="item">
+                        <input formControlName="phone" type="text" id="phone" class="form-control">
+                        <div class="form-control-feedback"> <span *ngIf="fbc.phone.errors?.required && fbc.phone.touched">The Contact number field is required.</span> <span *ngIf="fbc.phone.errors?.InvalidTelephone">Please provide a valid contact number.</span> </div>
+                    </div>
+                    <div class="form-check-inline item">
+                        <label class="form-check-label">
+              <input formControlName="is_referrer_number" type="checkbox" [value]="1" class="form-check-input" (change)="isReferrerNumber($event)">
+              Use Referrer Number </label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="line1">Address<span>*</span></label>
+                <input formControlName="line1" type="text" id="line1" class="form-control">
+                <div class="form-control-feedback">
+                    <span *ngIf="!fbc.line1.valid && fbc.line1.touched">The Address field is required.</span>
+                </div>
+            </div>
+            <div *ngIf="!wardslist || wardslist.length === 0" class="form-group">
+                <label for="line2">Ward<span>*</span></label>
+                <input formControlName="line2" type="text" id="line2" class="form-control">
+                <div class="form-control-feedback"> <span *ngIf="!fbc.line2.valid && fbc.line2.touched">The Ward field is required.</span> </div>
+            </div>
+
+            <div *ngIf="wardslist && wardslist.length > 0" class="form-group individual-referrers">
+                <label for="line2">Ward<span>*</span></label>
+                <select2 name="line2" [data]="wardslist" [value]="startValueWard" ngDefaultControl formControlName="line2" (valueChanged)="selectedWardValue($event, 'line2', addReceiverForm)"></select2>
+                <span class="error" *ngIf="!addReceiverForm.get('line2').valid && addReceiverForm.get('line2').touched">The ward is required</span>
+            </div>
+           
+
+            <div class="form-group">
+                <label for="city">City/town<span>*</span></label>
+                <input formControlName="city" type="text" id="city" class="form-control">
+                <div class="form-control-feedback">
+                    <span *ngIf="!fbc.city.valid && fbc.city.touched">The City/town field is required.</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="postcode">Postcode<span>*</span></label>
+                <input formControlName="postcode" type="text" id="postcode" class="form-control">
+                <div class="form-control-feedback">
+                    <span *ngIf="fbc.postcode.errors?.required && fbc.postcode.touched">The Postcode field is required.</span>
+                    <span *ngIf="fbc.postcode.errors?.InvalidPostcode">Please enter a valid postcode.</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="title">Gender<span>*</span></label>
+                <select formControlName="gender" id="gender" class="form-control">
+			<option value="Male">Male</option>
+			<option value="Female">Female</option>
+			<option value="Other">Other</option>
+		</select>
+                <div class="form-control-feedback">
+                    <span *ngIf="!fbc.gender.valid && fbc.gender.touched">The Gender field is required.</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Cooking facilities available<span>*</span></label>
+                <div class="form-check-inline" *ngFor="let cf of cookingFacilitiesData; let i = index">
+                    <label class="form-check-label">
+            <input type="checkbox" [value]="cf.value" class="form-check-input" (change)="onCookingFacilityChecked($event)" [checked]="cf.checked">
+            {{cf.name}}
+		  </label>
+                </div>
+                <div class="form-control-feedback">
+                    <span *ngIf="fbc.cooking_facility.errors?.required">Cooking facilities is required, select atleast one.</span>
+                </div>
+            </div>
+            <div class="form-group" *ngIf="cookingFaciltyOther === 'other'">
+                <label for="other_cooking_name">What is cooking facilities type<span>*</span></label>
+                <input formControlName="other_cooking_name" name="other_cooking_name" type="text" id="other_cooking_name" placeholder="eg. Refrigerator,Chopping Board,Toaster....." class="form-control">
+            </div>
+
+            <div class="form-group" formArrayName="toiletries">
+                <label><strong>Toiletries, Cleaning products required?</strong></label>
+                <div class="form-check-inline" *ngFor="let cf of toiletriesData; let i = index">
+                    <label class="form-check-label">
+			<input type="checkbox" [value]="cf.value" class="form-check-input" (change)="onCheckboxChecked($event, 'toiletries', toiletriesData)" [checked]="cf.checked">
+			{{cf.name}} </label>
+                </div>
+            </div>
+            <div class="form-group" formArrayName="diet_items">
+                <label><strong>Do they require food items suitable for different ethnicity or diet ?</strong></label>
+                <div class="form-check-inline" *ngFor="let cf of dietItemsData; let i = index">
+                    <label class="form-check-label">
+			<input type="checkbox" [value]="cf.value" class="form-check-input" (change)="onCheckboxChecked($event, 'diet_items', dietItemsData)" [checked]="cf.checked">
+			{{cf.name}} </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Is anyone in the household employed?<span>*</span> (This is for data purpose only and will not affect the decision to accept your client)</label>
+                <div class="form-check-inline">
+                    <label class="form-check-label">
+            <input type="radio" class="form-check-input" name="is_employed" formControlName="is_employed" [value]="1">
+            Yes 
+		  </label>
+                </div>
+                <div class="form-check-inline">
+                    <label class="form-check-label">
+            <input type="radio" class="form-check-input" name="is_employed" formControlName="is_employed" [value]="0" [checked]="true">
+            No 
+		  </label>
+                </div>
+                <div class="form-control-feedback">
+                    <span *ngIf="fbc.delivery_required.errors?.required">Please select delivery option</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Delivery Required<span>*</span></label>
+                <!-- <div class="form-check-inline" *ngIf="deliveryType === 'delivery' || deliveryType === 'delivery&collection'">
+                  <label class="form-check-label">
+                    <input
+                      type="radio"
+                      class="form-check-input"
+                      name="delivery_required"
+                      formControlName="delivery_required"
+                      [value]="1"
+                      [(ngModel)]="deliveryRequired"
+                      [checked]="deliveryType === 'delivery'"
+                      (change)="updateDeliveryRequired(1)"
+                    >
+                    Yes
+                  </label>
+                </div> -->
+                <div class="form-check-inline" *ngIf="deliveryType === 'collection' || deliveryType === 'delivery&collection'">
+                  <label class="form-check-label">
+                    <input
+                      type="radio"
+                      class="form-check-input"
+                      name="delivery_required"
+                      formControlName="delivery_required"
+                      [value]="0"
+                      [(ngModel)]="deliveryRequired"
+                      [checked]="deliveryType === 'collection' || deliveryType === 'delivery&collection'"
+                      (change)="updateDeliveryRequired(0)"
+      >
+                    No
+                  </label>
+                </div>
+                <div class="form-control-feedback">
+                  <span *ngIf="fbc.delivery_required.errors?.required">Please select delivery option</span>
+                </div>
+              </div>
+              <div class="form-group" >
+                    
+                <div class="form-check-inline">
+                    <label class="form-check-label">
+                        <input type="checkbox"  name="deliver_friday"  class="form-check-input" formControlName="deliver_friday" id="confirm_referral_information">
+                        <strong>Has the client been made aware that deliveries are made on Friday?</strong>
+                        <span>*</span></label>
+            </div>
+            <!-- <pre>
+                {{fbc.confirm_referral_information}}
+            </pre> -->
+            <div class="form-control-feedback">
+                <!-- <span *ngIf="fbc.deliver_friday.errors?.required">Please confirm the referral information</span> -->
+              </div>
+        </div>
+
+        <div class="form-group">
+            <label for="parcel_devliver_Instructions">Instructions for where to leave parcels if the client is not at home?</label>
+            <input formControlName="parcel_devliver_Instructions" name="parcel_devliver_Instructions" type="text" id="parcel_devliver_Instructions" class="form-control">
+        </div>
+              
+              <!-- Section to show/hide based on the deliveryRequired value -->
+              <div class="form-group" *ngIf="deliveryRequired === 0">
+                <label for="location">Collection Locations <span>*</span></label>
+                <select2 [data]="locationsList" name="location" [value]="startValueLocation" (valueChanged)="selectedLocationValue($event, 'location', addReceiverForm)"></select2>
+              </div>
+              
+            <div class="form-group">
+                <label for="allergies">Allergies (subject to availability)</label>
+                <input formControlName="allergies" type="text" id="allergies" class="form-control">
+            </div>
+            <div class="form-group individual-block">
+                <label for="notes">Notes For FoodBank</label>
+                <textarea formControlName="notesforcompany" id="notesforcompany" class="form-control"></textarea>
+            </div>	
+            <div class="col-md-6 col-12 mb15" style="display: none;">
+                <label for="max_parcel_recevied">Max Referrals Per Year<span>*</span></label>
+                <input formControlName="max_parcel_recevied" type="text" id="max_parcel_recevied" class="form-control"                          
+                 >
+                <div class="form-control-feedback">
+                  <span *ngIf="fbc.max_parcel_recevied.errors?.required && fbc.max_parcel_recevied.touched">
+                    The Service Require Time field is required.
+                  </span>
+                  <span *ngIf="fbc.max_parcel_recevied.errors?.pattern">
+                    Only numeric value required.
+                  </span>
+                  
+                </div>
+              </div>
+            <div class="form-group">
+                <label><strong>Adults in Household</strong></label>
+                <div class="row">
+                    <div class="form-group col-md-2">
+                        <label>17 – 24 yrs</label>
+                        <div class="input-group qty-select">
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="minus" data-field="adult_17_24"><i class="fa fas fa-minus"></i></button>
+				</span>
+                            <div class="input-number form-control">
+                                <input formControlName="adult_17_24" type="number" id="adult_17_24" class="adult_17_24" min="0" oninput="validity.valid||(value='');">
+                            </div>
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="plus" data-field="adult_17_24"><i class="fa fas fa-plus"></i></button>
+				</span>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-2">
+                        <label>25 – 64 yrs</label>
+                        <div class="input-group qty-select">
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="minus" data-field="adult_25_64"><i class="fa fas fa-minus"></i></button>
+				</span>
+                            <div class="input-number form-control">
+                                <input formControlName="adult_25_64" type="number" id="adult_25_64" class="adult_25_64" min="0" oninput="validity.valid||(value='');">
+                            </div>
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="plus" data-field="adult_25_64"><i class="fa fas fa-plus"></i></button>
+				</span>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-2">
+                        <label>65+ yrs </label>
+                        <div class="input-group qty-select">
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="minus" data-field="adult_65"><i class="fa fas fa-minus"></i></button>
+				</span>
+                            <div class="input-number form-control">
+                                <input formControlName="adult_65" type="number" id="adult_65" class="adult_65" min="0" oninput="validity.valid||(value='');">
+                            </div>
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="plus" data-field="adult_65"><i class="fa fas fa-plus"></i></button>
+				</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label><strong>Children in Household</strong></label>
+                <div class="row">
+                    <div class="form-group col-md-2">
+                        <label>0 - 4 yrs</label>
+                        <div class="input-group qty-select">
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="minus" data-field="child_0_4"><i class="fa fas fa-minus"></i></button>
+				</span>
+                            <div class="input-number form-control">
+                                <input formControlName="child_0_4" type="number" id="child_0_4" class="child_0_4" min="0" oninput="validity.valid||(value='');">
+                            </div>
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="plus" data-field="child_0_4"><i class="fa fas fa-plus"></i></button>
+				</span>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-2">
+                        <label>5 - 11 yrs</label>
+                        <div class="input-group qty-select">
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="minus" data-field="child_5_11"><i class="fa fas fa-minus"></i></button>
+				</span>
+                            <div class="input-number form-control">
+                                <input formControlName="child_5_11" type="number" id="child_5_11" class="child_5_11" min="0" oninput="validity.valid||(value='');">
+                            </div>
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="plus" data-field="child_5_11"><i class="fa fas fa-plus"></i></button>
+				</span>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-2">
+                        <label>12 - 16 yrs </label>
+                        <div class="input-group qty-select">
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="minus" data-field="child_12_16"><i class="fa fas fa-minus"></i></button>
+				</span>
+                            <div class="input-number form-control">
+                                <input formControlName="child_12_16" type="number" id="child_12_16" class="child_12_16" min="0" oninput="validity.valid||(value='');">
+                            </div>
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="plus" data-field="child_12_16"><i class="fa fas fa-plus"></i></button>
+				</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="pet">Pets<span>*</span></label>
+                <select formControlName="pet" name="pet" class="form-control" id="pet" [(ngModel)]="selectedPetOption"  (change)="updatepetInformationVal($event)">
+          <option value="{{pet.value}}" *ngFor="let pet of petData">{{pet.name}}</option>
+        </select>
+                <div class="form-control-feedback"> <span *ngIf="!fbc.ethnicity.valid && fbc.ethnicity.touched">The Ethnicity field is required.</span> </div>
+            </div>
+
+
+            <div class="form-group" *ngIf="selectedPetOption === 'cats'">
+                <label>No. of cats</label>
+                <div class="row">
+                    <div class="form-group col-md-2">
+                        <!-- <label>0 - 4 yrs</label> -->
+                        <div class="input-group qty-select">
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="minus" data-field="cat"><i class="fa fas fa-minus"></i></button>
+				</span>
+                            <div class="input-number form-control">
+                                <input formControlName="cat" name="cat" type="number" id="cat" class="cat" min="0" oninput="validity.valid||(value='');">
+                            </div>
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="plus" data-field="cat"><i class="fa fas fa-plus"></i></button>
+				</span>
+                        </div>
+                    </div>
+                 
+                </div>
+            </div>
+
+            <div class="form-group" *ngIf="selectedPetOption === 'dogs'">
+                <label>No. of dogs</label>
+                <div class="row">
+                    <div class="form-group col-md-2">
+                        <!-- <label>0 - 4 yrs</label> -->
+                        <div class="input-group qty-select">
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="minus" data-field="dog"><i class="fa fas fa-minus"></i></button>
+				</span>
+                            <div class="input-number form-control">
+                                <input formControlName="dog" name="dog" type="number" id="dog" class="dog" min="0" oninput="validity.valid||(value='');">
+                            </div>
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="plus" data-field="dog"><i class="fa fas fa-plus"></i></button>
+				</span>
+                        </div>
+                    </div>
+                 
+                </div>
+            </div>
+            <div class="form-group" *ngIf="selectedPetOption === 'other'">
+                <label for="other_pet_name">What is pet type<span>*</span></label>
+                <input formControlName="other_pet_name" name="other_pet_name" type="text" id="other_pet_name" class="form-control">
+            </div>
+            <div class="form-group" *ngIf="selectedPetOption === 'other'">
+                <label>No. of pets</label>
+                <div class="row">
+                    <div class="form-group col-md-2">
+                        <!-- <label>0 - 4 yrs</label> -->
+                        <div class="input-group qty-select">
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="minus" data-field="other_pet"><i class="fa fas fa-minus"></i></button>
+				</span>
+                            <div class="input-number form-control">
+                                <input formControlName="other_pet" name="other" type="number" id="other_pet" class="other_pet" min="0" oninput="validity.valid||(value='');">
+                            </div>
+                            <span class="input-group-btn">
+					<button type="button" class="btn-number" data-type="plus" data-field="other_pet"><i class="fa fas fa-plus"></i></button>
+				</span>
+                        </div>
+                    </div>
+                 
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="ethnicity">Ethnicity<span>*</span></label>
+                <select formControlName="ethnicity" class="form-control">
+          <option value="{{ethnicity}}" *ngFor="let ethnicity of EthnicityData">{{ethnicity}}</option>
+        </select>
+                <div class="form-control-feedback"> <span *ngIf="!fbc.ethnicity.valid && fbc.ethnicity.touched">The Ethnicity field is required.</span> </div>
+            </div>
+            <div class="form-group">
+                <label for="spoken_languages">Spoken Languages</label>
+                <input formControlName="spoken_languages" type="text" id="spoken_languages" class="form-control">
+            </div>
+            <div class="row form-group">
+                <div class="col-md-6 col-12 mb15">
+                    <label for="service_time">Service Start Date<span>*</span></label>
+                    <input formControlName="service_start_time" [minDate]="today" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', adaptivePosition: true, showWeekNumbers: false }" bsDatepicker readonly placeholder="DD-MM-YYYY"
+                        id="service_start_time" class="form-control">
+                    <div class="form-control-feedback">
+                        <span *ngIf="!fbc.service_start_time.valid && fbc.service_start_time.touched">The Service Start Date field is required.</span>
+                    </div>
+                </div>
+                <div class="col-md-6 col-12 mb15">
+                    <label for="service_time">No. of weeks service required<span>*</span></label>
+                    <input formControlName="service_time" type="text" id="service_time" class="form-control">
+                    <div class="form-control-feedback">
+                        <span *ngIf="fbc.service_time.errors?.required && fbc.service_time.touched">The Service Require Time field is required.</span>
+                        <span *ngIf="fbc.service_time.errors?.pattern">Only numeric value required.</span>
+                        <span *ngIf="fbc.service_time.errors?.max && fbc.service_time.touched">The Service time should be no more than {{max_referral_service_limit}}.</span>
+                    </div>
+                </div>
+                <div class="col-md-12 col-12 mb15" formArrayName="referral_reason">
+                    <label><strong>Main reason for support</strong><span>*</span></label>
+                    <div class="form-check-inline" *ngFor="let cf of referralReasonsData; let i = index">
+                        <label class="form-check-label">
+            <input type="checkbox" [value]="cf.value" class="form-check-input" (change)="onCheckboxChecked($event, 'referral_reason', referralReasonsData)" [checked]="cf.checked">
+            {{cf.name}}
+		  </label>
+                    </div>
+                </div>
+                <div class="col-md-12 col-12 mb15" >
+                    
+                    <div class="form-check-inline">
+                        <label class="form-check-label">
+                            <input type="checkbox"  name="confirm_referral_information"  class="form-check-input" formControlName="confirm_referral_information" id="confirm_referral_information">
+                            <strong>Please check to confirm that the referral information will be used by foodbank</strong>
+                            <span>*</span></label>
+                </div>
+                <!-- <pre>
+                    {{fbc.confirm_referral_information}}
+                </pre> -->
+                <div class="form-control-feedback">
+                    <span *ngIf="fbc.confirm_referral_information.errors?.required">Please confirm the referral information</span>
+                  </div>
+            </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success" (click)="onSubmit(addReceiverForm)" [disabled]="addReceiverForm.invalid">Add Client</button>
+            </div>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,147 @@
+@media (max-width: 750px) {
+.grid-container[_ngcontent-xmf-c7] {
+
+      display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 20px;
+   
+}
+
+}
+
+
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 20px;
+}
+
+.grid-item {
+  text-align: center;
+  border: 2px solid #4299e1;
+  /* Light blue border */
+  border-radius: 6px;
+  /* padding: 10px; */
+  background-color: white;
+  min-height: 135px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  min-width: 150px;
+}
+
+.grid-item img {
+  max-width: 100%;
+  max-height: 100%;
+  -o-object-fit: cover;
+  object-fit: cover;
+  margin-bottom: 5px;
+  border-radius: 4px;
+  padding: 2px;
+}
+
+.item-name {
+  font-weight: 500;
+  font-size: 14px;
+  color: #f2e3db;
+  background-color: #367eb0;
+  /* Darker text */
+  min-height: 40px;
+}
+
+@media (min-width: 1200px) {
+
+  .container,
+  .container-lg,
+  .container-md,
+  .container-sm,
+  .container-xl {
+    max-width: 1540px !important;
+  }
+
+  .grid-container[_ngcontent-xmf-c7] {
+
+      display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 20px;
+   
+}
+
+}
+
+.card-detail .form-group {
+  padding: 0px 8px;
+}
+
+
+.header-element .card-heading {
+  padding: 5px 1px;
+}
+
+.form-group {
+  margin-bottom: 0rem;
+}
+
+.card-detail .card-header {
+  background: #D1D1D1;
+  font-size: 20px;
+  padding: 5px 40px;
+  border-bottom: 2;
+  border: 1px, solid, #918f90;
+}
+
+.header-element .card-heading {
+  padding: -1px 1px;
+}
+
+input.no-spinner::-webkit-outer-spin-button,
+input.no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input.no-spinner {
+  -moz-appearance: textfield;
+}
+
+.disableBtn{
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+
+.disable_cart{
+  pointer-events: none;
+  border: 2px solid #dc3545;
+}
+
+.disable_item_title{
+   background-color: #dc3545;
+}
+
+.cat_item{
+
+  /* position: fixed; */
+  /* width: 59.5%; */
+
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+
+
+.table_qty_show{
+
+  /* position: fixed; */
+  /* width: 59.5%; */
+
+  max-height: 400px;
+  overflow-y: auto;
+}
+

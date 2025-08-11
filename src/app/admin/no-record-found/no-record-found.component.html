@@ -1,0 +1,22 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Error 404</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a (click)="router.navigateByUrl('admin')">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Error 404</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+    <div class="form-section error-section">
+      <div class="form-group">
+        <h1><strong class="red">Error 404 </strong><br> No records found</h1>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-success" (click)="router.navigateByUrl('admin')"> Back to Home</button>
+      </div>
+    </div>
+  
+</div>

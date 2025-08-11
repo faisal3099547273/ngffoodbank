@@ -1,0 +1,107 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Outgoing Donations Reports</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../../']">Home</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['../']">All Reports</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Outgoing Donations Reports</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="card card-blue mb20">
+    <div class="card-header"> Search Filters </div>
+    <form [formGroup]="searchDonationForm" id="searchDonationForm">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-lg-4 col-md-6 col-12 form-group">
+            <label>Receiver</label>
+            <select2 name="receiver_id" [data]="receivers" [value]="startValueReceiver" ngDefaultControl formControlName="receiver_id" (valueChanged)="selectedValue($event, 'receiver_id', searchDonationForm)"></select2>
+          </div>
+          <div class="col-lg-4 col-md-6 col-12 form-group">
+            <label>Receiver Type</label>
+            <select formControlName="receiver_type" (change)="filterReceiverType(event)" class="form-control">
+              <option value="">---Select Type---</option>
+              <option value="1">Individual</option>
+              <option value="2">Organisation</option>
+            </select>
+          </div>
+          <div class="col-lg-4 col-md-6 col-12 form-group">
+            <label>Referrer</label>
+            <select2 name="referrer_id" [data]="referrers" [value]="startValueReferrer" ngDefaultControl formControlName="referrer_id" (valueChanged)="selectedValue($event, 'referrer_id', searchDonationForm)" [disabled]="referrerVisibility"></select2>
+          </div>
+          <div class="col-lg-4 col-md-6 col-12 form-group">
+            <label>From Date</label>
+            <input formControlName="from_date" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false }" bsDatepicker readonly  placeholder="DD-MM-YYYY" id="from_date" class="form-control">
+          </div>
+          <div class="col-lg-4 col-md-6 col-12 form-group">
+            <label>To Date</label>
+            <input formControlName="to_date" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false }" bsDatepicker readonly  placeholder="DD-MM-YYYY" id="to_date" class="form-control">
+          </div>
+          <div class="col-md-12 report-btn-group">
+            <button type="button" class="btn btn-success btn-expand" (click)="listAllDonation(0)"><i class=" fa fa-search"></i> Search</button>
+            <button type="button" class="btn btn-danger btn-expand" (click)="clearSearch()"><i class=" fa fa-times"></i> Clear Search</button>
+            <button type="button" class="btn btn-success btn-expand float-left" (click)="exportDonation()"><i class=" fa fa-download"></i> Export </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table theme-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th># of kids</th>
+          <th># of adults</th>
+          <th>status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="donations.length>0;else emptyBlock">
+          <tr *ngFor="let donation of donations">
+            <td class="sm-show">
+			<ng-container *ngIf="donation.parcel >0;else WeightBlock">
+			{{donation.parcel.items.length}} item{{donation.parcel.items.length > 1 ? 's' : ''}}
+			</ng-container>
+			<ng-template #WeightBlock>
+			{{donation.total_weight > 1 ? donation.total_weight+'Kg' : donation.bag_qty +' '+(donation.bag_qty > 1 ? 'Parcels' : 'Parcel')}}
+            </ng-template> donated to 
+            <ng-container *ngIf="donation.allreceiver.receiver_type == 2 && donation.allreceiver.organization !== '' ;else personNameBlock">
+            {{donation.allreceiver.organization}}
+            </ng-container>
+            <ng-template #personNameBlock>
+            {{donation.allreceiver.allperson.first_name}} {{donation.allreceiver.allperson.last_name}}
+            </ng-template>
+            </td>
+            <td>{{ donation.allreceiver.child_0_4 + donation.allreceiver.child_5_11 + donation.allreceiver.child_12_16 }}</td>
+            <td>{{ donation.allreceiver.adult_17_24 + donation.allreceiver.adult_25_64 + donation.allreceiver.adult_65 }}</td>
+            <td class="sm-show">
+              <select class="form-control sm"
+                [attr.data-selected-value]="donation.status" [value]='donation.status'
+                [disabled]="donation.status == '3' || donation.allreceiver.deleted_at !== null">
+                <ng-container *ngIf="donation.type == 'delivery';else collectblock">
+                  <option *ngFor="let status of donation_status" [value]="status.id" disabled>{{status.name}}</option>
+                </ng-container>
+                <ng-template #collectblock>
+                  <option *ngFor="let status of donation_status_collection" [value]="status.id">{{status.name}}</option>
+                </ng-template>
+              </select>
+            </td>
+            <td>{{donation.created_at | date:'dd/MM/yyyy h:m:s aaaa'}}</td>
+          </tr>
+        </ng-container>
+        <ng-template #emptyBlock>
+          <tr>
+            <td colspan="5">No Record Found</td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table>
+    <p *ngIf="donations?.length">Showing {{from_page}} to {{to_page}} of {{total_item}} entries</p>
+    <pagination [totalItems]="total_item" [maxSize]="7" [itemsPerPage]="item_per_page" (pageChanged)="setPage($event)"></pagination>
+  </div>
+</div>

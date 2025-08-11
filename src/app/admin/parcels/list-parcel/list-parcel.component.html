@@ -1,0 +1,103 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Parcel Management</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../']">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Parcel Management</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="row listing-header">
+    <div class="col-lg-3 col-md-8 col-12 search-section">
+      <div class="input-group md-form form-sm form-2">
+        <input type="text" [(ngModel)]="searchTerm" id="searchTerm" class="form-control" placeholder="Search" aria-label="Search">
+        <div class="input-group-append"> <span class="input-group-text red lighten-3" (click)="listAllParcel(0)"><i class="fas fa-search text-grey"
+        aria-hidden="true"></i></span> </div>
+      </div>
+    </div>
+    <div class="col-lg-9 col-md-4 col-12 actions"> <a [routerLink]="['./add']" class="btn btn-success" *ngIf="authService.hasPermission('parcel_management::add_parcel')"><i class=" fa fa-plus"></i> Add New Parcel</a> </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table theme-table">
+      <thead>
+        <tr>
+          <th class="sm-show">Title</th>
+          <th>Date</th>
+          <th>Stock Quantity</th>
+          <th class="sm-show">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="parcels.length;else emptyBlock">
+          <tr *ngFor="let parcel of parcels let i = index">
+            <td class="sm-show">{{parcel.title }}</td>
+            <td>{{parcel.created_at | date:'medium'}}</td>
+            <td><ng-container *ngIf="parcel.stock;else calcStockBlock">
+            		{{parcel.stock_quantity}} Parcels in stock <button type="button" class="btn btn-xs btn-info" (click)="calculateStock(parcel.id, i)"><i class="fa fa-sync"></i></button>
+            	</ng-container> 
+            	<ng-template #calcStockBlock>
+                	<button type="button" class="btn btn-sm btn-info" (click)="calculateStock(parcel.id, i)">Calculate Stock</button>
+                </ng-template></td>
+            <td class="sm-show">
+				<div class="dropdown">
+					<button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Actions</button>
+					<div class="dropdown-menu">
+						<a class="dropdown-item" href="javascript:void(0);" (click)="editParcel(parcel.id)" *ngIf="authService.hasPermission('parcel_management::edit_parcel')">Edit</a>
+						<a class="dropdown-item" href="javascript:void(0);" (click)="viewRecord(parcel.id)" *ngIf="authService.hasPermission('parcel_management::view_parcel')">View</a>
+						<a class="dropdown-item" href="javascript:void(0);" (click)="deleteParcel(parcel.id)" *ngIf="authService.hasPermission('parcel_management::delete_parcel')">Delete</a>
+					</div>
+				</div>
+			</td>
+          </tr>
+        </ng-container>
+        <ng-template #emptyBlock>
+          <tr>
+            <td colspan="4">No Record Found</td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table>
+    <p *ngIf="parcels?.length">Showing {{from_page}} to {{to_page}} of {{total_item}} entries</p>
+    <pagination [totalItems]="total_item" [maxSize]="7" [itemsPerPage]="item_per_page" (pageChanged)="setPage($event)"></pagination>
+  </div>
+</div>
+<div class="modal" id="ViewDetailModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">View Parcel Details
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body modal-view" *ngIf="record_detail">
+        <div class="details">
+          <div class="group">
+            <div class="item"><span class="heading"> Title: </span>{{record_detail.title}}</div>
+          </div>
+        </div>
+        <table class="table theme-table" *ngIf="record_detail.items">
+          <thead>
+            <tr>
+              <th class="sm-show">Item</th>
+              <th class="sm-show">Quantity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngIf="record_detail.items.length>0;else emptyBlock">
+              <tr *ngFor="let item of record_detail.items let i = index">
+                <td class="sm-show">{{item.item_name}}</td>
+                <td class="sm-show">{{item.pivot.quantity}}</td>
+              </tr>
+            </ng-container>
+            <ng-template #emptyBlock>
+              <tr>
+                <td colspan="2">No Record Found</td>
+              </tr>
+            </ng-template>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

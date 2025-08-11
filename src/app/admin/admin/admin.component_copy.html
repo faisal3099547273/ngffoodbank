@@ -1,0 +1,97 @@
+<div class="container main-container">
+  <div class="row main-items">
+  	<div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('dashboard')"> 
+		<a class="item" routerLink="dashboard" routerLinkActive="active">
+			<img src="assets/images/dashboard.png" alt="Dashboard">
+			<h5>Dashboard</h5>
+		</a> 
+	</div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('delivery_schedule_management')"> 
+		<a class="item" routerLink="delivery-schedule">
+			<img src="assets/images/calander.png" alt="Delivery Schedule">
+			<h5>Delivery Schedule</h5>
+		</a> 
+	</div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('donation_parcel_management')"> 
+		<a class="item" routerLink="donation-parcels">
+			<img src="assets/images/parcel.png" alt="Food Parcels (Outgoing)">
+			<h5>Food Parcels <small>(Outgoing)</small></h5>
+		</a> 
+	</div>
+	<div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('donation_management')"> 
+		<a class="item" routerLink="donations">
+			<img src="assets/images/packets.png" alt="Food / Cash (Incoming)">
+			<h5>FREE Food / Cash <small>(Incoming)</small></h5>
+		</a> 
+	</div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('donor_management')"> 
+		<a class="item" routerLink="donors" routerLinkActive="active">
+			<img src="assets/images/donor.png" alt="Donor Details">
+			<h5>Donors</h5>
+		</a> 
+	</div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('receiver_management')"> 
+		<a class="item" routerLink="receivers">
+			<img src="assets/images/receiver.png" alt="Food Parcel Clients">
+			<h5>Clients</h5>
+		</a> 
+	</div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('referrer_management')"> 
+		<a class="item" routerLink="referrers">
+			<img src="assets/images/referrer.png" alt="Referrer Organisations">
+			<h5>Referrers</h5>
+		</a> 
+	</div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('staff_management')"> <a class="item" routerLink="staff" routerLinkActive="active">
+      <img src="assets/images/receiver.png" alt="Staff">
+      <h5>Staff</h5>
+      </a> </div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('user_management')"> <a class="item" routerLink="users">
+      <img src="assets/images/user-management.png" alt="User Management">
+      <h5>Users</h5>
+      </a> </div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('category_management')"> 
+		<a class="item" routerLink="categories">
+			<img src="assets/images/category.png" alt="Categories">
+			<h5>Categories</h5>
+		</a> 
+	</div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('item_management')"> 
+		<a class="item" routerLink="items">
+			<img src="assets/images/items.png" alt="Items">
+			<h5>Items</h5>
+		</a> 
+	</div>
+	
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('location_management')"> 
+		<a class="item" routerLink="locations">
+		  <img style="max-width: 44px;" src="assets/images/location.png" alt="Locations">
+		  <h5>Locations</h5>
+		</a> 
+	  </div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('stock_management')"> 
+		<a class="item" routerLink="stock">
+			<img src="assets/images/items.png" alt="Stock Management">
+			<h5>Purchased Stock</h5>
+		</a> 
+	</div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('parcel_management')"> 
+		<a class="item" routerLink="parcels">
+			<img src="assets/images/parcel.png" alt="Parcels">
+			<h5>Parcels</h5>
+		</a> 
+	</div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('report_management')"> 
+		<a class="item" routerLink="reports">
+			<img src="assets/images/reports.png" alt="Reports">
+			<h5>Reports</h5>
+		</a> 
+	</div>
+    <div class="col-lg-3 col-md-6" *ngIf="authService.hasPermission('settings')"> 
+		<a class="item" routerLink="settings">
+			<img src="assets/images/settings.png" alt="Settings">
+			<h5>Settings</h5>
+		</a> 
+	 </div>
+  </div>
+</div>

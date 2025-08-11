@@ -1,0 +1,125 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Item Management</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../']">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Item Management</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="row listing-header">
+    <div class="col-lg-3 col-md-8 col-12 search-section">
+      <div class="input-group md-form form-sm form-2">
+        <input type="text" [(ngModel)]="searchTerm" id="searchTerm" value="" class="barcode-input form-control" placeholder="Search" aria-label="Search">
+        <div class="input-group-append">
+          <span class="enter-btn input-group-text red lighten-3" (click)="listAllItem(0)"><i class="fas fa-search text-grey"
+        aria-hidden="true"></i></span>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-9 col-md-4 col-12 actions" *ngIf="authService.hasPermission('item_management::add_item')">
+      <!-- <button type="button" class="btn btn-success" [routerLink]="'./add'"><i class=" fa fa-plus" *ngIf="authService.hasPermission('item_management::add_item')"></i> Add New Item</button> -->
+      <button type="button" class="btn btn-success" [routerLink]="'./add'"><i class=" fa fa-plus" ></i> Add New Item</button>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table theme-table">
+      <thead>
+        <tr>
+          <th class="sm-show">Item Name</th>
+          <th class="sm-show">Other Information</th>
+          <th>Category</th>
+          <th>Barcode</th>
+          <th>Available Stock</th>
+          <th class="sm-show">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="items.length;else emptyBlock">
+          <tr *ngFor="let item of items">
+            <td class="sm-show">{{item.item_name }}</td>
+            <td class="sm-show">
+              {{ item.parent
+                ? 'Parent Item: ' + item.parent.item_name
+                : (item.childItem_Count > 0 ? 'Child Items are ' + item.childItem_Count : 'No Child Items')
+              }}
+            </td>
+            
+                        <td><ng-container *ngIf="item.category && item.category.title">{{item.category.title}}</ng-container></td>
+            <td>{{item.barcode}}</td>
+            <td>{{item.total_stock}}</td>
+            <!-- <td class="sm-show">
+              <div class="dropdown">
+                <button type="button" class="btn btn-primary ml-2" (click)="editItem(item.id)" *ngIf="authService.hasPermission('item_management::edit_item')">Edit</button>
+
+                <button style="margin-left: -4px;" class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+                <div class="dropdown-menu">
+                  <a class="dropdown-item" href="javascript:void(0);" (click)="viewRecord(item.id)" *ngIf="authService.hasPermission('item_management::view_item')">View</a>
+                  <a class="dropdown-item" href="javascript:void(0);" (click)="deleteItem(item.id)" *ngIf="authService.hasPermission('item_management::delete_item')">Delete</a>
+                </div>
+              </div>
+            </td> -->
+            <td class="sm-show">
+              <div class="dropdown">
+                <button type="button" class="btn btn-primary ml-2" (click)="editItem(item.id)" >Edit</button>
+
+                <button style="margin-left: -4px;" class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+                <div class="dropdown-menu">
+                  <a class="dropdown-item" href="javascript:void(0);" (click)="viewRecord(item.id)" >View</a>
+                  <a class="dropdown-item" href="javascript:void(0);" (click)="deleteItem(item.id)" >Delete</a>
+                </div>
+              </div>
+            </td>
+            
+          </tr>
+        </ng-container>
+        <ng-template #emptyBlock>
+          <tr>
+            <td colspan="6">No Record Found</td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table>
+    <p *ngIf="items.length">Showing {{from_page}} to {{to_page}} of {{total_item}} entries</p>
+    <pagination [totalItems]="total_item" [maxSize]="7" [itemsPerPage]="item_per_page" (pageChanged)="setPage($event)"></pagination>
+  </div>
+</div>
+
+
+<div class="modal" id="ViewDetailModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">View Item Details
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body modal-view" *ngIf="record_detail">
+        <div class="details">
+          <div class="group">
+            <div class="item"><span class="heading"> Title: </span>{{record_detail.item_name}}</div>
+            <div class="item" *ngIf="record_detail.barcode!== ''"><span class="heading"> Barcode:</span>{{record_detail.barcode}}</div>
+            <div class="item" *ngIf="record_detail?.category"><span class="heading"> Category:</span>{{record_detail.category.title}}</div>
+            <div class="item" *ngIf="record_detail?.unit"><span class="heading"> Measuring Unit:</span>{{record_detail.unit.title}}</div>
+            <div class="item"><span class="heading"> Measuring Value:</span>{{record_detail.measuring_value}}</div>
+            <div class="item" *ngIf="!record_detail.parent" ><span class="heading"> Total Stock:</span>{{record_detail.total_stock}}</div>
+            <div class="item" *ngIf="record_detail.parent">
+              <span class="heading">Parent Item:</span>
+              {{ record_detail.parent.item_name }}
+            </div>
+                        <div class="item full-width"><span class="heading"> Description:</span>{{record_detail.description}}</div>
+          </div>
+          <div class="child-items" *ngIf="record_detail.child_items?.length > 0">
+            <h3>Child Items</h3>
+            <ul>
+              <li *ngFor="let child of record_detail.child_items">
+                {{child.item_name}}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

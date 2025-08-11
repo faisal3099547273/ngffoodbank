@@ -1,0 +1,132 @@
+<div class="modal" id="AddItemModal">
+  <form [formGroup]="addItemForm" (ngSubmit)="onSubmit(addItemForm)">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><span id="ModalHeading">Add Item</span>
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-section">
+            <div class="form-group">
+              <label for="item_name">Item Name<span>*</span></label>
+              <input formControlName="item_name" type="text" id="item_name" class="form-control">
+              <span class="error" *ngIf="!addItemForm.get('item_name').valid && addItemForm.get('item_name').touched">Please enter Item Name</span> </div>
+            <div class="form-group">
+              <label for="barcode">Barcode</label>
+              <input formControlName="barcode" type="text" id="barcode" class="form-control">
+              <span class="error" *ngIf="!addItemForm.get('barcode').valid && addItemForm.get('barcode').touched">Please enter Barcode</span> </div>
+            <div class="form-group">
+              <label for="category_id">Category<span>*</span></label>
+              <div class="input-btn">
+                <select2 name="category_id" formControlName="category_id" [data]="categories" [value]="startValueCategory" ngDefaultControl  (valueChanged)="selectedValue($event, 'category_id', addItemForm)"></select2>
+                <button type="button" class="btn btn-success btn-sm" data-toggle="modal" data-target="#AddCategoryModal" data-dismiss="modal"><i class=" fa fa-plus"></i> Add New Category</button>
+              </div>
+              <span class="error" *ngIf="!addItemForm.get('category_id').valid && addItemForm.get('category_id').touched">Please select Item category</span> </div>
+            <div class="form-group">
+              <label for="description">Item Description</label>
+              <textarea formControlName="description" id="description" class="form-control"></textarea>
+              <span class="error" *ngIf="!addItemForm.get('description').valid && addItemForm.get('description').touched">Please Enter Description</span> </div>
+            <div class="form-group">
+              <label for="unit_id">Measuring Unit<span>*</span></label>
+              <select formControlName="unit_id" id="unit_id" class="form-control">
+                <option value="">Select Measuring Unit</option>
+                <option *ngFor="let unit of units" value="{{unit.id}}">{{unit.title}}</option>
+              </select>
+              <span class="error" *ngIf="!addItemForm.get('unit_id').valid && addItemForm.get('unit_id').touched">Please select Measuring Unit</span> </div>
+            <div class="form-group">
+              <label for="measuring_value">Measuring Value<span>*</span> </label>
+              <input type="number" formControlName="measuring_value" type="text" id="measuring_value" class="form-control"  oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+              <span class="error" *ngIf="addItemForm.get('measuring_value').errors?.required && addItemForm.get('measuring_value').touched">The Measuring value field is required.</span> </div>
+            <div class="form-actions">
+              <button type="button" (click)="addItem()" class="btn btn-success btn-expand" [disabled]="addItemForm.invalid"> Save</button>
+              <button type="button" (click)="addItem(1)" class="btn btn-success btn-expand" [disabled]="addItemForm.invalid" *ngIf="stockManagement"> Save & Add Stock</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="modal" id="AddCategoryModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">Add Category
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-section">
+          <form [formGroup]="addCategoryForm" (ngSubmit)="onSubmit(addCategoryForm)">
+            <div class="form-group">
+              <label for="firstName">Title<span>*</span></label>
+              <input formControlName="title" type="text" id="title" class="form-control" placeholder="Title" autofocus>
+              <span *ngIf="!addCategoryForm.get('title').valid && addCategoryForm.get('title').touched">Please enter Title</span> </div>
+            <div class="form-group">
+              <label for="parent_id">Parent Category</label>
+              <select2 name="parent_id" [data]="categories" [value]="startValueParentCategory" ngDefaultControl formControlName="parent_id" (valueChanged)="selectedValue($event, 'parent_id', addCategoryForm)"></select2>
+            </div>
+            <div class="form-actions d-flex">
+              <button type="button" class="btn btn-success" [disabled]="!addCategoryForm.valid" (click)="addCategory()"> Submit</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="addStockModal" *ngIf="stockManagement">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">Stock Management for <span class="stock-prod"></span>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-section">
+          <form [formGroup]="addStockForm">
+          <div class="form-group">
+              <label>Stock Type<span>*</span></label>
+              <div class="form-check-inline">
+                <label class="form-check-label">
+                  <input type="radio" class="form-check-input" id="purchased_stock" name="stock_type" formControlName="stock_type" value="0" (click)="stockType('0')" checked>
+                  Purchased Stock </label>
+              </div>
+              <div class="form-check-inline">
+                <label class="form-check-label">
+                  <input type="radio" class="form-check-input" id="donation_stock" name="stock_type" formControlName="stock_type" value="1" (click)="stockType('1')">
+                  Donation</label>
+              </div>
+            </div>
+            <div class="form-group donation-stock" style="display:none;">
+              <label for="donor_id">Select Donor<span>*</span></label>
+              	<select2 name="donor_id" [data]="donors" [value]="startValueDonor" ngDefaultControl formControlName="donor_id" (valueChanged)="selectedValue($event, 'donor_id', addStockForm)"></select2>
+				  <span class="error" *ngIf="addStockForm.controls.donor_id.errors?.required && addStockForm.controls.donor_id.touched">Please Select Donor</span>
+            </div>
+            <div class="form-group">
+              <label for="stock_quantity">Stock Quantity<span>*</span></label>
+              <input formControlName="stock_quantity" type="text" id="stock_quantity" class="form-control">
+              <div class="form-control-feedback"> <span *ngIf="addStockForm.controls.stock_quantity.errors?.required && addStockForm.controls.stock_quantity.touched">The Stock quantity field is required.</span> </div>
+            </div>
+            <div class="form-group" style="display: none;" >
+              <label for="purchase_from">Expiry Date<span>*</span></label>
+              <input formControlName="expiry_date" [bsConfig]="{adaptivePosition: true, containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false }" [minDate]="today" bsDatepicker readonly  placeholder="DD-MM-YYYY" class="form-control">
+              <div class="form-control-feedback"> <span *ngIf="addStockForm.controls.expiry_date.errors?.required && addStockForm.controls.expiry_date.touched">The Expiry date field is required.</span> </div>
+            </div>
+            <div class="form-group purchased-stock">
+              <label for="purchase_from">Purchased From<span>*</span></label>
+              <input formControlName="purchase_from" type="text" class="form-control">
+              <div class="form-control-feedback"> <span *ngIf="addStockForm.controls.purchase_from.errors?.required && addStockForm.controls.purchase_from.touched">The Purchase from field is required.</span> </div>
+            </div>
+            <div class="form-group purchased-stock">
+              <label for="purchase_amt">Purchased Amount<span>*</span></label>
+              <input formControlName="purchase_amt" type="number" class="form-control" value="0" min="0" step="any">
+              <div class="form-control-feedback"> <span *ngIf="addStockForm.controls.purchase_amt.errors?.required && addStockForm.controls.purchase_amt.touched">The Purchase amount is required.</span> </div>
+            </div>
+            <div class="form-actions d-flex">
+              <button type="button" class="btn btn-success" [disabled]="!addStockForm.valid" (click)="addStock()"> Submit</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

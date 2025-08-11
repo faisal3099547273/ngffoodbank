@@ -1,0 +1,89 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>User Management</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../../']">Home</a></li>
+        <!--<li class="breadcrumb-item"><a [routerLink]="['../../settings']">All Settings</a></li>!-->
+        <li class="breadcrumb-item"><a [routerLink]="['../']">User Management</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add User</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="form-section">
+    <form [formGroup]="addUserForm" (ngSubmit)="onSubmit(addUserForm)">
+      <div class="form-group">
+        <label for="user_type">Select User Type<span>*</span></label>
+        <select name="user_type" formControlName="user_type" (change)="load_employee('', $event)" [value]="selectedEmployeeType" class="form-control">
+			<option value=""></option>
+			<option value="employee">Staff</option>
+			<option value="volunteer">Volunteer</option>
+			<option value="referrer">Referrer</option>
+		</select>
+		<div class="form-control-feedback">
+			<span *ngIf="fbc.user_type.errors?.required && fbc.user_type.touched">The User Type field is required.</span>
+		</div>
+      </div>
+	  <div class="form-group">
+        <label for="person_id">Select User<span>*</span></label>
+        <select2 name="person_id" ngDefaultControl formControlName="person_id" (valueChanged)="selectedValue($event, 'person_id', addUserForm)">
+			<option *ngFor="let row of employees" [value]="row.id" [selected]="row.id == user_id">{{row.text}}</option>
+		</select2>
+		<div class="form-control-feedback">
+			<span *ngIf="fbc.person_id.errors?.required && fbc.person_id.touched">The User field is required.</span>
+		</div>
+      </div>
+	  <div class="form-group">
+        <label for="user_role_id">User role<span>*</span></label>
+        <select formControlName="user_role_id" id="user_role_id" class="form-control">
+          <option value=""></option>
+          <option *ngFor="let role of roles" [value]="role.id" [selected]="role.id == user_role">{{role.title}}</option>
+        </select>
+		<div class="form-control-feedback">
+			<span *ngIf="fbc.user_role_id.errors?.required && fbc.user_role_id.touched">The User Role field is required.</span>
+		</div>
+      </div>
+      <div class="form-group">
+        <label for="firstName">Username<span>*</span></label>
+        <input formControlName="username" type="text" id="username" class="form-control" readonly onfocus="$(this).removeAttr('readonly');">
+        <div class="form-control-feedback">
+			<span *ngIf="fbc.username.errors?.required && fbc.username.touched">The Username field is required.</span>
+			<span *ngIf="fbc.username.errors?.InvalidUsername">Please enter a valid username.</span>
+			<span *ngIf="fbc.username.errors?.minlength">The Username field must be at least 2 characters long.</span>
+		</div>
+      </div>
+	  <div class="form-group">
+		<label for="password">Password<span>*</span></label>
+		<input formControlName="password" type="password" id="password" class="form-control" readonly onfocus="$(this).removeAttr('readonly');">
+		<div class="form-control-feedback">
+			<span *ngIf="fbc.password.errors?.required && fbc.password.touched">The Password field is required.</span>
+			<span *ngIf="fbc.password.errors?.minlength">The Password field must be at least 6 characters long.</span>
+		</div>
+	  </div>
+	  <div class="form-group">
+		<label for="confirm_password">Confirm Password<span>*</span></label>
+		<input formControlName="confirm_password" type="password" id="confirm_password" class="form-control" readonly onfocus="$(this).removeAttr('readonly');">
+		<div class="form-control-feedback">
+			<span *ngIf="fbc.confirm_password.errors?.required && fbc.confirm_password.touched">The Confirm Password field is required.</span>
+			<span *ngIf="fbc.confirm_password.touched && addUserForm.errors?.NoPassswordMatch">Password & Confirm Password does not match.</span>
+		</div>
+	  </div>
+      <div class="form-group">
+        <label for="status">Status<span>*</span></label>
+        <select formControlName="status" id="status" class="form-control">
+          <option value="">Select Status</option>
+          <option value="1">Active</option>
+          <option value="0">Inactive</option>
+        </select>
+        <div class="form-control-feedback">
+			<span *ngIf="fbc.status.errors?.required && fbc.status.touched">The Status field is required.</span>
+		</div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success w-100" [disabled]="addUserForm.invalid"> Add User</button>
+      </div>
+    </form>
+  </div>
+</div>

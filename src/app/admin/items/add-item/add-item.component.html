@@ -1,0 +1,137 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Item Management</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../../']">Home</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['../']">Item Management</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add Item</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="form-section">
+    <form [formGroup]="addItemForm" (ngSubmit)="onSubmit(addItemForm)">
+      <div class="form-group">
+        <label for="parent">Parent Item</label>
+        <select2 name="parent" [data]="parentItems"  [(ngModel)]="selectedParent" (valueChanged)="selectedValueParent($event, 'parent', addItemForm)"></select2>
+      </div>
+      <div class="form-group">
+        <label for="barcode">Barcode</label>
+        <input formControlName="barcode" type="text" id="barcode"   class="barcode-input form-control" (change)="searchItem($event)">
+        <div class="form-control-feedback"> <span *ngIf="fbc.barcode.errors?.required && fbc.barcode.touched">The Barcode field is required.</span> </div>
+      </div>
+      <div class="form-group">
+        <label for="category_id">Category <span>*</span> </label>
+        <div class="input-btn">
+          <select2 name="category_id" [data]="categories" [value]="startValue" ngDefaultControl formControlName="category_id" (valueChanged)="selectedValue($event, 'category_id', addItemForm)"></select2>
+			<button type="button" class="btn btn-success btn-sm" data-toggle="modal" data-target="#AddCategoryModal"><i class=" fa fa-plus"></i> Add New Category</button>
+        </div>
+        <div class="form-control-feedback"> <span *ngIf="fbc.category_id.errors?.required && fbc.category_id.touched">The Item category field is required.</span> </div>
+      </div>
+
+       <!-- <div class="form-group">
+                <div class="row">
+                    <div class="col-6">
+                        <label>Monthly Restrication</label>
+                        <div class="form-check-inline">
+                            <label class="form-check-label">
+                                <input type="radio" class="form-check-input" name="monthly_restrication"
+                                    formControlName="monthly_restrication" [value]="1"
+                                    >
+                                Yes
+                            </label>
+
+                            <label class="form-check-label">
+                                <input type="radio" class="form-check-input" name="monthly_restrication"
+                                    formControlName="monthly_restrication" [value]="0" [checked]="true">
+                                No
+                            </label>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div> -->
+      <div class="form-group">
+        <label for="item_name">{{ selectedParent ? 'Child Item' : 'Item Name' }}  <span>*</span> </label>
+        <input formControlName="item_name" type="text" id="item_name" class="form-control">
+        <div class="form-control-feedback"> <span *ngIf="fbc.item_name.errors?.required && fbc.item_name.touched">The Item name field is required.</span> </div>
+      </div>
+      <div class="form-group">
+        <label for="description">{{ selectedParent ? 'Child Item Description' : 'Item Description' }} </label>
+        <textarea formControlName="description" id="description" class="form-control"></textarea>
+        <div class="form-control-feedback"> <span *ngIf="fbc.description.errors?.required && fbc.description.touched">The Item description field is required.</span> </div>
+      </div>
+      <div class="form-group" *ngIf="selectedParent === false">
+        <label for="total_stock">Total Stock <span>*</span> </label>
+        <input formControlName="total_stock" type="number" id="total_stock" class="form-control">
+        <div class="form-control-feedback"> 
+			<span *ngIf="fbc.total_stock.errors?.required && fbc.total_stock.touched">The Item stock field is required.</span> 
+			<span *ngIf="fbc.total_stock.errors?.min && fbc.total_stock.touched">The Item stock field must be greater than 0.</span>
+		</div>
+      </div>
+      
+      <div class="form-group" *ngIf="selectedParent === true">
+        <label for="unit_id">Measuring Unit </label>
+        <select formControlName="unit_id" id="unit_id" class="form-control">
+          <option [value]="0" [selected]="true">Select Unit</option>
+          <option *ngFor="let unit of units" value="{{unit.id}}">{{unit.title}}</option>
+        </select>
+        <div class="form-control-feedback">
+          <span *ngIf="fbc.unit_id.errors?.required && fbc.unit_id.touched">The Measuring unit field is required.</span>
+        </div>
+      </div>
+      <div class="form-group" *ngIf="selectedParent === true">
+        <label for="measuring_value">Measuring Value </label>
+        <input formControlName="measuring_value" type="number" id="measuring_value" class="form-control" value="0" min="0" step="any">
+        <div class="form-control-feedback">
+          <span *ngIf="fbc.measuring_value.errors?.required && fbc.measuring_value.touched">The Measuring value field is required.</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="imagePreview" *ngIf="imageURL && imageURL !== ''">
+          <img [src]="imageURL" style="max-width:250px;max-height: 250px;">
+        </div>
+        <div class="form-group">
+          <input type="file" (change)="showPreview($event.target.files)" accept="image/*">
+        </div>
+      </div>
+      <div class="form-actions d-flex">
+        <button type="button" (click)="itemSumbit()" class="btn btn-success" [disabled]="addItemForm.invalid"> Add Item & Close</button>
+        <button type="button" (click)="itemSumbit(false)" class="btn btn-success" [disabled]="addItemForm.invalid"> Continue & Add More Items</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="modal" id="AddCategoryModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">Add Category
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-section">
+          <form [formGroup]="addCategoryForm" (ngSubmit)="onSubmit(addCategoryForm)">
+            <div class="form-group">
+              <label for="firstName">Main Item <span>*</span> </label>
+              <input formControlName="title" type="text" id="title" class="form-control" placeholder="Title" required="required" autofocus>
+              <span *ngIf="!addCategoryForm.get('title').valid && addCategoryForm.get('title').touched">Please enter Title</span> </div>
+              <div class="form-group">
+                <label for="firstName">Title <span>*</span> </label>
+                <input formControlName="title" type="text" id="title" class="form-control" placeholder="Title" required="required" autofocus>
+                <span *ngIf="!addCategoryForm.get('title').valid && addCategoryForm.get('title').touched">Please enter Title</span> </div>
+            <div class="form-group">
+              <label for="parent_id">Parent Category</label>
+          	<select2 name="parent_id" [data]="categories" [value]="startValue" ngDefaultControl formControlName="parent_id" (valueChanged)="selectedValue($event, 'parent_id', addCategoryForm)"></select2>
+            </div>
+            <div class="form-actions d-flex">
+              <button type="button" class="btn btn-success" [disabled]="!addCategoryForm.valid" (click)="addCategory()"> Submit</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

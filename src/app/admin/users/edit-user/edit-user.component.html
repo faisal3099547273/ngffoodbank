@@ -1,0 +1,75 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>User Management</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../../../']">Home</a></li>
+        <!--<li class="breadcrumb-item"><a [routerLink]="['../../../settings']">All Settings</a></li>!-->
+        <li class="breadcrumb-item"><a [routerLink]="['../../']">User Management</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Update User</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+      <div class="card card-detail mb20" *ngIf="user.person">
+		<div class="card-header"> User Details </div>
+		<div class="card-body">
+		  <div class="item"> Name: {{user.person.first_name | titlecase }} {{user.person.last_name | titlecase}}</div>
+		  <div class="item"> Email: {{user.person.email}}</div>
+		  <div class="item"> Contact Number: {{user.person.phone!=''?user.person.phone:''}}</div>
+		  <div class="item"> Type: {{user.person.type | titlecase}}</div>
+		</div>
+	  </div>
+  <div class="form-section">
+    <form [formGroup]="editUserForm" (ngSubmit)="onSubmit(editUserForm)">
+	  <div class="form-group">
+        <label for="user_role_id">User role<span>*</span></label>
+        <select formControlName="user_role_id" id="user_role_id" class="form-control">
+          <option value=""></option>
+          <option *ngFor="let role of roles" value="{{role.id}}">{{role.title}}</option>
+        </select>
+        <span *ngIf="!editUserForm.get('user_role_id').valid && editUserForm.get('user_role_id').touched">Please select User role</span>
+      </div>
+      <div class="form-group">
+        <label for="firstName">Username<span>*</span></label>
+        <input formControlName="username" type="text" id="username" class="form-control" readonly onfocus="$(this).removeAttr('readonly');">
+        <div class="form-control-feedback">
+			<span *ngIf="fbc.username.errors?.required && fbc.username.touched">The Username field is required.</span>
+			<span *ngIf="fbc.username.errors?.InvalidUsername">Please enter a valid username.</span>
+			<span *ngIf="fbc.username.errors?.minlength">The Username field must be at least 2 characters long.</span>
+		</div>
+      </div>
+      <div class="form-group">
+        <label for="password">New Password</label>
+        <input formControlName="password" type="password" id="password" class="form-control" autocomplete="off" readonly onfocus="$(this).removeAttr('readonly');">
+        <div class="form-control-feedback">
+			<span *ngIf="fbc.password.errors?.required && fbc.password.touched">The Password field is required.</span>
+			<span *ngIf="fbc.password.errors?.minlength">The Password field must be at least 6 characters long.</span>
+		</div>
+      </div>
+      <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <input formControlName="confirm_password" type="password" id="confirm_password" class="form-control" readonly onfocus="$(this).removeAttr('readonly');">
+        <div class="form-control-feedback">
+			<span *ngIf="fbc.confirm_password.errors?.required && fbc.confirm_password.touched">The Confirm Password field is required.</span>
+			<span *ngIf="editUserForm.errors?.NoPassswordMatch">Password & Confirm Password does not match.</span>
+		</div>
+      </div>
+      <div class="form-group">
+        <label for="status">Status<span>*</span></label>
+        <select formControlName="status" id="status" class="form-control">
+          <option value="">Select Status</option>
+          <option value="1">Active</option>
+          <option value="0">Inactive</option>
+        </select>
+        <div class="form-control-feedback">
+			<span *ngIf="fbc.status.errors?.required && fbc.status.touched">The Status field is required.</span>
+		</div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success w-100" [disabled]="editUserForm.invalid"> Update User</button>
+      </div>
+    </form>
+  </div>
+</div>

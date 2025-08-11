@@ -1,0 +1,54 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Category Management</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../../']">Home</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['../']">Category Management</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add Category</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="form-section">
+    <form [formGroup]="addCategoryForm" (ngSubmit)="onSubmit(addCategoryForm)" enctype="multipart/form-data">
+      <div class="form-group">
+        <label for="firstName">Title<span>*</span></label>
+        <input formControlName="title" type="text" id="title" class="form-control" placeholder="Title"
+          required="required" autofocus>
+        <span *ngIf="!addCategoryForm.get('title').valid && addCategoryForm.get('title').touched">Please enter
+          Title</span>
+      </div>
+      <div class="form-group">
+        <label for="parent_id">Parent Category</label>
+        <select2 name="parent_id" [data]="allCategories" [value]="startValue" ngDefaultControl
+          formControlName="parent_id" (valueChanged)="selectedValue($event, 'parent_id', addCategoryForm)"></select2>
+      </div>
+      <div class="form-group">
+        <label for="max_item_quantity_allowed">Maximum Item Limit<span>*</span></label>
+        <input formControlName="max_item_quantity_allowed" type="number" id="max_item_quantity_allowed"
+          class="form-control" placeholder="Maximum Item Quantity Allowed">
+      </div>
+      <div class="form-group">
+        <label for="parent_id">Category Type</label>
+        <select2 name="category_type">
+          <option value="red">Red</option>
+          <option value="green">Green</option>
+          <option value="blue">Blue</option>
+        </select2>
+      </div>
+      <div class="form-group">
+        <div class="imagePreview" *ngIf="imageURL && imageURL !== ''">
+          <img [src]="imageURL" style="max-width:250px;max-height: 250px;">
+        </div>
+        <div class="form-group">
+          <input name="image" type="file" (change)="showPreview($event.target.files)" accept="image/*">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success w-100" [disabled]="addCategoryForm.invalid"> Add Category</button>
+      </div>
+    </form>
+  </div>
+</div>

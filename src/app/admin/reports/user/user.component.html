@@ -1,0 +1,120 @@
+<div class="breadcrumb-section">
+    <div class="container">
+        <h4>User Reports</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a [routerLink]="['../../']">Home</a></li>
+                <li class="breadcrumb-item"><a [routerLink]="['../']">All Reports</a></li>
+                <li class="breadcrumb-item active" aria-current="page">User Reports</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<div class="container main-container">
+    <div class="card card-blue mb20">
+        <div class="card-header"> Search Filters </div>
+        <form [formGroup]="searchUserForm" id="searchUserForm">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>First Name</label>
+                        <input formControlName="first_name" type="text" id="first_name" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Last Name</label>
+                        <input formControlName="last_name" type="text" id="last_name" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Phone</label>
+                        <input formControlName="phone" type="text" id="phone" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Email</label>
+                        <input formControlName="email" type="text" id="email" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Postcode</label>
+                        <input formControlName="postcode" type="text" id="postcode" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>City</label>
+                        <input formControlName="city" type="text" id="city" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Username</label>
+                        <input formControlName="username" type="text" id="username" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>User Role</label>
+                        <select formControlName="user_role_id" id="user_role_id" class="form-control">
+              <option value="">Please select</option>
+              <option *ngFor="let role of roles" value="{{role.id}}">{{role.title}}</option>
+            </select>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Status</label>
+                        <select formControlName="status" id="status" class="form-control">
+              <option value="">Please select</option>
+              <option value="">All</option>
+			  <option value="1">Active</option>
+			  <option value="0">Inactive</option>
+            </select>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Register From Date</label>
+                        <input formControlName="from_date" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false }" bsDatepicker readonly placeholder="DD-MM-YYYY" id="from_date" class="form-control">
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-12 form-group">
+                        <label>Register To Date</label>
+                        <input formControlName="to_date" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false }" bsDatepicker readonly placeholder="DD-MM-YYYY" id="to_date" class="form-control">
+                    </div>
+                    <div class="col-md-12 report-btn-group">
+                        <button type="button" class="btn btn-success btn-expand" (click)="listAllUser(0)"><i class=" fa fa-search"></i> Search</button>
+                        <button type="button" class="btn btn-danger btn-expand" (click)="clearSearch()"><i class=" fa fa-times"></i> Clear Search</button>
+                        <button type="button" class="btn btn-success btn-expand float-left" (click)="exportUser()"><i class=" fa fa-download"></i> Export </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table theme-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Contact Number</th>
+                    <th>Email</th>
+                    <th>Postcode</th>
+                    <th>User role</th>
+                    <th>Dated</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngIf="users.length>0;else emptyBlock">
+                    <tr *ngFor="let user of users">
+                        <td>{{user.person.first_name}} {{user.person.last_name}}</td>
+                        <td>{{user.username}}</td>
+                        <td>{{user.person.phone}}</td>
+                        <td>{{user.person.email}}</td>
+                        <td>{{user.person.postcode}}</td>
+                        <td>{{user.role.title}}</td>
+                        <td>{{user.created_at | date:'mediumDate'}}</td>
+                        <td>
+                            <ng-container *ngIf="user.status == 1;else blockContainer">Active</ng-container>
+                            <ng-template #blockContainer>Block</ng-template>
+                        </td>
+                    </tr>
+                </ng-container>
+                <ng-template #emptyBlock>
+                    <tr>
+                        <td colspan="8">No Record Found</td>
+                    </tr>
+                </ng-template>
+            </tbody>
+        </table>
+        <p *ngIf="users?.length">Showing {{from_page}} to {{to_page}} of {{total_item}} entries</p>
+        <pagination [totalItems]="total_item" [maxSize]="7" [itemsPerPage]="item_per_page" (pageChanged)="setPage($event)"></pagination>
+    </div>
+</div>

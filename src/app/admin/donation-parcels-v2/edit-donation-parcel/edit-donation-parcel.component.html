@@ -1,0 +1,137 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Donations <small>(Outgoing)</small></h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../../../']">Home</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['../../../receivers']">Clients</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['../../']">Donations <small>(Outgoing)</small></a></li>
+        <li class="breadcrumb-item active" aria-current="page">Update Donation</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <form [formGroup]="donationForm" id="donationForm">
+    <div class="card card-detail mb20" *ngIf="receiver_detail.person">
+      <div class="card-header header-element"> 
+        <div class="card-heading">
+        Client Details (<ng-container *ngIf="receiver_detail.receiver_type == 2 && receiver_detail.organization !== '';else personNameBlock">
+            {{receiver_detail.organization}}
+            </ng-container>
+            <ng-template #personNameBlock>
+            {{receiver_detail.person.first_name}} {{receiver_detail.person.last_name}}
+            </ng-template>)<a class="collapse-icon collapsed" data-toggle="collapse" href="#collapse" role="button" aria-expanded="false" aria-controls="collapse"></a> 
+        </div>
+        <div class="body-fields">
+          <div class="row form-group">
+			<div class="col-md-4 col-12" *ngIf="receiver_detail.receiver_type == 2">
+			  <label for="id">Select Individual Clients</label>
+			  <select2 (valueChanged)="changeIndividualReceiver($event)" [options]="{multiple: true}" ngDefaultControl>
+				<option *ngFor="let row of individual_receivers" [value]="row.id" [selected]="startValueIndividualReceiver.includes(row.id)">{{row.text}}</option>
+			  </select2>
+			  <span class="error" *ngIf="!donationForm.get('individual_receivers').valid && donationForm.get('individual_receivers').touched">Please Select Client</span>
+			</div>
+            <div class="col-md-4 col-12">
+              <label>Delivery Type<span>*</span> </label>
+              <select class="form-control" formControlName="type" id="type">
+                <option value="collection">Collection</option>
+                <option value="delivery">Delivery</option>
+              </select>
+            </div>
+            <div class="col-md-4 col-12">
+              <label>Donation Status <span>*</span> </label>
+              <select class="form-control" formControlName="status" id="status" (change)="DonationStatus($event)">					
+				<ng-container *ngIf="donationForm.value.type == 'delivery';else collectblock">
+					<option *ngFor="let status of donation_status" [value]="status.id">{{status.name}}</option>
+				</ng-container>
+				<ng-template #collectblock>
+					<option *ngFor="let status of donation_status_collection" [value]="status.id">{{status.name}}</option>
+				</ng-template>
+              </select>
+            </div>
+          </div>  
+        </div>
+      </div>
+      <div class="card-body collapse" *ngIf="receiver_detail.person" id="collapse">
+        <div class="item"> Name: 
+            <ng-container *ngIf="receiver_detail.receiver_type == 2 && receiver_detail.organization !== '';else personNameBlock">
+            {{receiver_detail.person.title}}. {{receiver_detail.person.first_name}} {{receiver_detail.person.last_name}} - ( {{receiver_detail.organization}} )
+            </ng-container>
+            <ng-template #personNameBlock>
+            {{receiver_detail.person.title}}. {{receiver_detail.person.first_name}} {{receiver_detail.person.last_name}}
+            </ng-template></div>
+        <div class="item"> Contact Number: {{receiver_detail.person.phone}}</div>
+        <div class="item"> Receiver Type: {{receiver_detail.receiver_type == 1?'Individual':'Organisation'}}</div>
+        <ng-container *ngIf="receiver_detail.receiver_type != 2">
+        <div class="item"> Ethnicity: {{receiver_detail.ethnicity}}</div>
+        <div class="item"> Special Dietary Requirements: {{receiver_detail.dietary!== ''? receiver_detail.dietary:'N/A'}}</div>
+        <div class="item"> Cooking Facilities: {{receiver_detail.cooking_facility!== ''? receiver_detail.cooking_facility:'N/A'}}</div>	
+		<div class="item" *ngIf="receiver_detail.adult_17_24 != ''">Adults age 17 – 24 yrs: {{receiver_detail.adult_17_24}}</div>
+		<div class="item" *ngIf="receiver_detail.adult_25_64 != ''">Adults age 25 – 64 yrs: {{receiver_detail.adult_25_64}}</div>
+		<div class="item" *ngIf="receiver_detail.adult_65 != ''">Adults age 65+ yrs: {{receiver_detail.adult_65}}</div>
+		<div class="item" *ngIf="receiver_detail.child_0_4 != ''">Children age 0 – 4 yrs: {{receiver_detail.child_0_4}}</div>
+		<div class="item" *ngIf="receiver_detail.child_5_11 != ''">Children age 5 – 11 yrs: {{receiver_detail.child_5_11}}</div>
+		<div class="item" *ngIf="receiver_detail.child_12_16 != ''">Children age 12 - 16 yrs: {{receiver_detail.child_12_16}}</div>
+        </ng-container>
+        <div class="item full-width mb20">Address: {{receiver_detail.person.line1}} {{receiver_detail.person.line2}}, {{receiver_detail.person.city}},{{receiver_detail.person.postcode}}</div>
+      </div>
+    </div>
+    <div class="card card-detail mb20">
+      <div class="card-header header-element"> 
+		<div class="card-heading">Parcel Detail</div>
+	  </div>
+      <div class="card-body">       
+		<div class="row form-group">
+			<div class="col-md-6 col-12" *ngIf="authService.getWebSetting('package') == 'Schedule'">
+			  <label>Total Weight<span>*</span></label>
+			  <input type="number" formControlName="total_weight" class="form-control" required="required">
+			  <span class="error" *ngIf="!donationForm.get('total_weight').valid && donationForm.get('total_weight').touched">The total weight field is required & should be greater than 0</span>
+			</div>
+            <div class="col-md-6 col-12">
+              <label>Number of Parcels<span>*</span></label>
+              <input formControlName="bag_qty" type="number" class="form-control" required="required">
+			  <span class="error" *ngIf="!donationForm.get('bag_qty').valid && donationForm.get('bag_qty').touched">This field is required & should be greater than 0</span></div>
+		</div>
+      </div>
+    </div>
+  </form>
+  <div class="form-actions text-right">
+	<button type="submit" class="btn btn-success btn-expand" (click)="editDonationParcel()" [disabled]="!donationForm.valid"> Save</button>
+	<button type="submit" class="btn btn-success-invert btn-expand" (click)="editDonationParcel(true)" [disabled]="!donationForm.valid"> Save & Print</button>
+</div>
+</div>
+<div class="modal" id="DonationStatusModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">Donation Status
+        <button type="button" class="close" data-dismiss="modal" (click)="cancelStatus()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-section">
+          <form [formGroup]="donationStatusForm">
+            <div class="form-group">
+              <label for="delivered_id">Delivered By<span>*</span></label>
+              <input type="text" formControlName="delivered_by" id="delivered_by" class="form-control" autofocus required>
+              <span class="error" *ngIf="!donationStatusForm.get('delivered_by').valid && donationStatusForm.get('delivered_by').touched">The Delivered By field is required</span> </div>
+            <div class="form-group" *ngIf="donationForm.value.status == 1">
+              <label for="delivered_id">Received By<span>*</span></label>
+              <input type="text" formControlName="received_by" id="received_by" class="form-control"></div>
+            <div class="form-group">
+              <label for="delivered_id">Delivery Date<span>*</span></label>
+              <input [bsConfig]="{adaptivePosition: true, containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false }" bsDatepicker [maxDate]="today" readonly  placeholder="DD-MM-YYYY" formControlName="delivery_date" id="delivery_date" class="form-control" autofocus required>
+              <span class="error" *ngIf="!donationStatusForm.get('delivery_date').valid && donationStatusForm.get('delivery_date').touched">The delivery date field is required</span> </div>
+            <div class="form-group">
+              <label for="comments">Comments</label>
+              <textarea placeholder="Comments" formControlName="comments" id="comments" class="form-control"></textarea></div>
+            <div class="form-actions d-flex">
+              <button type="button" class="btn btn-success btn-save-delivery" (click)="DonationStatusDetails()" [disabled]="!donationStatusForm.valid"> Submit</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-add-item [stockManagement]="stockManagement" [startValueCategory]="startValueCategory" [itemdata]="itemdata" [resetItemdata]="resetItemdata" (childOutput)="processParent($event)"></app-add-item>

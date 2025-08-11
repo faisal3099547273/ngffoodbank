@@ -1,0 +1,82 @@
+<div class="breadcrumb-section">
+    <div class="container">
+      <h4>Location Management</h4>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a [routerLink]="['../']">Home</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Location Management</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+  <div class="container main-container">
+    <div class="row listing-header">
+      <div class="col-lg-3 col-md-8 col-12 search-section">
+        <div class="input-group md-form form-sm form-2">
+          <input type="text" [(ngModel)]="searchTerm" id="searchTerm" value="" class="location-input form-control" placeholder="Search" aria-label="Search">
+          <div class="input-group-append">
+            <span class="enter-btn input-group-text red lighten-3" (click)="listAllLocations(0)"><i class="fas fa-search text-grey" aria-hidden="true"></i></span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-9 col-md-4 col-12 actions" *ngIf="authService.hasPermission('location_management::add_location')">
+        <button type="button" class="btn btn-success" [routerLink]="'./add'"><i class="fa fa-plus" *ngIf="authService.hasPermission('location_management::add_location')"></i> Add New Location</button>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table theme-table">
+        <thead>
+          <tr>
+            <th class="sm-show">Location Name</th>
+            <th>Place</th>
+            <th class="sm-show">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngIf="locations.length; else emptyBlock">
+            <tr *ngFor="let location of locations">
+              <td class="sm-show">{{ location.location_name }}</td>
+              <td><ng-container >{{ location.place }}</ng-container></td>
+              <td class="sm-show">
+                <div class="dropdown">
+                  <button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Actions</button>
+                  <div class="dropdown-menu">
+                    <a class="dropdown-item" href="javascript:void(0);" (click)="editLocation(location.id)" *ngIf="authService.hasPermission('location_management::edit_location')">Edit</a> 
+                    <a class="dropdown-item" href="javascript:void(0);" (click)="viewLocation(location.id)" *ngIf="authService.hasPermission('location_management::view_location')">View</a>
+                    <a class="dropdown-item" href="javascript:void(0);" (click)="deleteLocation(location.id)" *ngIf="authService.hasPermission('location_management::delete_location')">Delete</a>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+          <ng-template #emptyBlock>
+            <tr>
+              <td colspan="4">No Record Found</td>
+            </tr>
+          </ng-template>
+        </tbody>
+      </table>
+      <p *ngIf="locations.length">Showing {{ from_page }} to {{ to_page }} of {{ total_location }} entries</p>
+      <pagination [totalItems]="total_location" [maxSize]="7" [itemsPerPage]="item_per_page" (pageChanged)="setPage($event)"></pagination>
+    </div>
+  </div>
+  
+  <div class="modal" id="ViewLocationDetailModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">View Location Details
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body modal-view" *ngIf="location_detail">
+          <div class="details">
+            <div class="group">
+              <div class="item"><span class="heading">Location Name:</span>{{ location_detail.location_name }}</div>
+              <div class="item"><span class="heading">Location Inoformation :</span>{{ location_detail.place }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+    

@@ -1,0 +1,522 @@
+<div class="breadcrumb-section">
+	<div class="container">
+		<h4>Donations <small>(Outgoing)</small></h4>
+		<nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a [routerLink]="['../../../']">Home</a></li>
+				<li class="breadcrumb-item"><a [routerLink]="['../../../receivers']">Clients</a></li>
+				<li class="breadcrumb-item"><a [routerLink]="['../../']">Donations <small>(Outgoing)</small></a></li>
+				<li class="breadcrumb-item active" aria-current="page">Add Donation</li>
+			</ol>
+		</nav>
+	</div>
+</div>
+<div class="container main-container">
+	<form [formGroup]="donationForm" id="donationForm">
+		<div class="card card-detail mb20">
+			<div class="card-header header-element">
+				<div class="card-heading">
+					&nbsp; &nbsp; Client Details &nbsp;( {{receiver_detail.person.title}}.
+					{{receiver_detail.person.first_name}})
+					<a class="collapse-icon collapsed" data-toggle="collapse" href="#collapse" role="button"
+						aria-expanded="false" aria-controls="collapse" *ngIf="receiver_detail?.person"></a>
+				</div>
+				<div class="body-fields">
+					<!-- <div class="row form-group">
+						<div class="col-md-4 col-12">
+							<label for="id">Select Client<span>*</span></label>
+							<select2 formControlName="receiver_id" ngDefaultControl
+								(valueChanged)="changeReceiver($event)">
+								<option *ngFor="let row of receivers" [value]="row.id"
+									[selected]="row.id == this.startValueReceiver">{{row.text}}</option>
+							</select2>
+							<span class="error"
+								*ngIf="!donationForm.get('receiver_id').valid && donationForm.get('receiver_id').touched">Please
+								Select Client</span>
+						</div>
+						<div class="col-md-4 col-12" *ngIf="is_receiver_organization">
+							<label for="id">Select Individual Clients</label>
+							<select2 formControlName="individual_receivers"
+								(valueChanged)="changeIndividualReceiver($event)" [options]="{multiple: true}"
+								ngDefaultControl>
+								<option *ngFor="let row of individual_receivers" [value]="row.id"
+									[selected]="startValueIndividualReceiver.includes(row.id)">{{row.text}}</option>
+							</select2>
+							<span class="error"
+								*ngIf="!donationForm.get('individual_receivers').valid && donationForm.get('individual_receivers').touched">Please
+								Select Client</span>
+						</div>
+						<div class="col-md-4 col-12">
+							<label>Delivery Type<span>*</span></label>
+							<select class="form-control" formControlName="type" id="type" (change)="DonationStatus()">
+								<option value="collection">Collection</option>
+								<option value="delivery">Delivery</option>
+							</select>
+						</div>
+						<div class="col-md-4 col-12">
+							<label>Donation Status<span>*</span>
+							</label>
+							<select class="form-control" formControlName="status" id="status"
+								(change)="DonationStatus()">
+								<ng-container *ngIf="donationForm.value.type == 'delivery';else collectblock">
+									<option *ngFor="let status of donation_status" [value]="status.id">{{status.name}}
+									</option>
+								</ng-container>
+								<ng-template #collectblock>
+									<option *ngFor="let status of donation_status_collection" [value]="status.id">
+										{{status.name}}</option>
+								</ng-template>
+							</select>
+						</div>
+					</div> -->
+				</div>
+			</div>
+			<div class="card-body collapse" *ngIf="receiver_detail?.person" id="collapse">
+				<div class="item"> Name: <ng-container
+						*ngIf="receiver_detail.receiver_type == 2 && receiver_detail.organization !== '';else personNameBlock">
+						{{receiver_detail.person.title}}. {{receiver_detail.person.first_name}}
+						{{receiver_detail.person.last_name}} - ( {{receiver_detail.organization}} )
+					</ng-container>
+					<ng-template #personNameBlock>
+						{{receiver_detail.person.title}}. {{receiver_detail.person.first_name}}
+						{{receiver_detail.person.last_name}}
+					</ng-template>
+				</div>
+				<div class="item"> Contact Number: {{receiver_detail.person.phone}}</div>
+				<div class="item"> Receiver Type: {{receiver_detail.receiver_type == 1?'Individual':'Organisation'}}
+				</div>
+				<ng-container *ngIf="receiver_detail.receiver_type != 2">
+					<div class="item"> Ethnicity: {{receiver_detail.ethnicity}}</div>
+					<div class="item"> Special Dietary Requirements:
+						{{receiver_detail.diet_items!== ''? receiver_detail.diet_items:'N/A'}}
+					</div>
+					<div class="item"> Cooking Facilities: {{receiver_detail.cooking_facility!== ''?
+						receiver_detail.cooking_facility:'N/A'}}</div>
+					<!-- <div class="item" *ngIf="receiver_detail.adult_17_24 != ''">Adults age 17 – 24 yrs: {{receiver_detail.adult_17_24}}</div>
+		<div class="item" *ngIf="receiver_detail.adult_25_64 != ''">Adults age 25 – 64 yrs: {{receiver_detail.adult_25_64}}</div>
+		<div class="item" *ngIf="receiver_detail.adult_65 != ''">Adults age 65+ yrs: {{receiver_detail.adult_65}}</div>
+		<div class="item" *ngIf="receiver_detail.child_0_4 != ''">Children age 0 – 4 yrs: {{receiver_detail.child_0_4}}</div>
+		<div class="item" *ngIf="receiver_detail.child_5_11 != ''">Children age 5 – 11 yrs: {{receiver_detail.child_5_11}}</div>
+		<div class="item" *ngIf="receiver_detail.child_12_16 != ''">Children age 12 - 16 yrs: {{receiver_detail.child_12_16}}</div> -->
+					<div class="item">Adults age 17 – 24 yrs: {{receiver_detail.adult_17_24}}</div>
+					<div class="item">Adults age 25 – 64 yrs: {{receiver_detail.adult_25_64}}</div>
+					<div class="item">Adults age 65+ yrs: {{receiver_detail.adult_65}}</div>
+					<div class="item">Children age 0 – 4 yrs: {{receiver_detail.child_0_4}}</div>
+					<div class="item">Children age 5 – 11 yrs: {{receiver_detail.child_5_11}}</div>
+					<div class="item">Children age 12 - 16 yrs: {{receiver_detail.child_12_16}}</div>
+					<div class="item" *ngIf="receiver_detail?.location?.location_name != ''">
+						{{receiver_detail?.location?.location_name ? 'Collection Location : '
+						+receiver_detail.location.location_name : 'Delivery'}}</div>
+				</ng-container>
+				<div class="item full-width mb20">Address: {{receiver_detail.person.line1}}
+					{{receiver_detail.person.line2}},
+					{{receiver_detail.person.city}},{{receiver_detail.person.postcode}}</div>
+			</div>
+		</div>
+	</form>
+	<div class="row" style="margin-top: -20px">
+		<div class="col-lg-8 col-md-8 col-12">
+			<div class="card card-detail mb20">
+				<div class="card-header header-element">
+					<div class="card-heading">
+
+						<div class="form-group">
+							<div class="form-check-inline">
+								<button (click)='go_back(selecte_cat_id)' type="button"
+									class="btn btn-success btn-sm btn-right goods_type">
+									Back</button>
+							</div>
+
+							<div class="form-check-inline">
+								<label class="form-check-label">
+									Parcle Type
+									<span>*</span>
+								</label>
+							</div>
+							<div class="form-check-inline">
+								<label class="form-check-label">
+									<input type="radio" id="custom_parcel_type" class="form-check-input"
+										name="parcel_type" (click)="parcelType('0')" checked>
+									Custom </label>
+							</div>
+							<div class="form-check-inline">
+								<label class="form-check-label">
+									<input type="radio" id="predefined_parcel_type" class="form-check-input"
+										name="parcel_type" (click)="parcelType('1')">
+									Pre-defined </label>
+							</div>
+							<div class="form-check-inline">
+								<button (click)="resetAllItemForms();" type="button"
+									class="btn btn-success btn-sm btn-right goods_type" data-toggle="modal"
+									data-target="#AddItemModal"> Add New Item</button>
+							</div>
+
+
+							<!-- -{{selecte_cat_id}} -->
+						</div>
+
+					</div>
+
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="row" style="margin-top: -21px;">
+		<div class="col-lg-8 col-md-8 col-12">
+			<div class="form-section form-section-sm cat_item">
+				<!-- <button (click)="resetAllItemForms();" type="button" class="btn btn-success btn-sm btn-right goods_type"
+					data-toggle="modal" data-target="#AddItemModal"> Add New Item</button>
+				<div class="form-group">
+					<div class="form-check-inline">
+						<label class="form-check-label">
+							Parcle Type
+						<span>*</span>
+					</label>	
+				</div>
+					<div class="form-check-inline">
+						<label class="form-check-label">
+							<input type="radio" id="custom_parcel_type" class="form-check-input" name="parcel_type"
+								(click)="parcelType('0')" checked>
+							Custom </label>
+					</div>
+					<div class="form-check-inline">
+						<label class="form-check-label">
+							<input type="radio" id="predefined_parcel_type" class="form-check-input" name="parcel_type"
+								(click)="parcelType('1')">
+							Pre-defined </label>
+					</div>
+				</div> -->
+				<form [formGroup]="predefinedParcelForm" id="predefinedParcelForm" style="display:none;">
+					<div class="row">
+						<div class="form-group col-md-12">
+							<label for="id">Select Parcel
+								<span>*</span>
+							</label>
+							<select2 name="parcel_id" [data]="parcels" [value]="startValueParcel" ngDefaultControl
+								formControlName="parcel_id"
+								(valueChanged)="selectedValue($event, 'parcel_id', predefinedParcelForm)"></select2>
+							<span class="error"
+								*ngIf="!predefinedParcelForm.get('parcel_id').valid && predefinedParcelForm.get('parcel_id').touched">Please
+								Select Parcel</span>
+						</div>
+
+						<br>
+						<br>
+						<div class="form-group col-md-12">
+							<button (click)="addParcel()" type="button" class="btn btn-success btn-expand enter-btn"
+								[disabled]="predefinedParcelForm.invalid"> Add Parcel</button>
+						</div>
+					</div>
+				</form>
+				<form [formGroup]="addDonationItemForm" id="customParcelForm">
+					<input type="hidden" formControlName="item_index" id="item_index">
+					<input type="hidden" formControlName="measuring_value">
+					<input type="hidden" formControlName="unit_id">
+
+
+					<div class="row" style="margin-top: -21px;">
+
+						<!-- <div class="grid-container" style="cursor: pointer;">
+                            <div class="grid-item" *ngFor="let item of items" (click)="selectItem(item)" >
+                               <div *ngIf="item.image">
+                                <img [src]="'http://localhost/foodbank-sherbourne/server/public/'+item.image" alt="{{ item.item_name }}" />
+                              </div> 
+                              <div class="item-name">{{ item.item_name }}</div>
+							<input type="hidden" name="id" formControlName="id" value="{{item.id}}">
+							  <input type="hidden" name="item_name" formControlName="item_name" value="{{item.item_name}}">
+                            </div>
+                          </div> -->
+						<!-- <pre>{{ show_all_categories | json }}</pre> -->
+						<div class="grid-container" style="cursor: pointer;">
+							<!-- <div class="grid-item" *ngFor="let cat of show_all_categories"
+								(click)="selectCategoryProducts(cat.id,cat.max_item_quantity_allowed,cat.title)"
+								[ngStyle]="{ 'background-image': 'url(https://crossways.foodbanksuk.org/server/' + cat.image + ')' }"> -->
+							<div class="grid-item" *ngFor="let cat of show_all_categories"
+								(click)="selectCategoryProducts(cat.id,cat.max_item_quantity_allowed,cat.title)"
+								[ngStyle]="{ 'background-image': 'url(https://crossways.foodbanksuk.org/server/' + cat.image + ')' }">
+
+								<div class="item-name" *ngIf="cat.id!=''">
+									{{ cat.text }}<p [ngStyle]="{ 'background': 'red' }"
+										*ngIf="cat.max_item_quantity_allowed>0">Max Item Allowed: {{
+										cat.max_item_quantity_allowed }}</p>
+									<!-- <pre>{{ items | json }}</pre> -->
+								</div>
+							</div>
+						</div>
+						<!-- <pre>{{ items | json }}</pre> -->
+						<div class="grid-container" style="cursor: pointer;">
+							<div class="grid-item" *ngFor="let item of items"
+								(click)="selectItem(item,item.category_id,item.monthly_restrication)"
+								[ngStyle]="{ 'background-image': 'url(https://crossways.foodbanksuk.org/server/' + item.image + ')' }"  [ngClass]="item.total_stock<1 ? 'disable_cart' : ''">
+
+								<div class="item-name" [ngClass]="item.total_stock<1 ? 'disable_item_title' : ''">{{ item.item_name }} <p *ngIf="item.total_stock<1">Out of stock</p> 
+								</div>
+							</div>
+						</div>
+						<input type="hidden" formControlName="max_quantity_allowed">
+						<input type="hidden" formControlName="limited_category_id">
+						<input type="hidden" formControlName="limited_category_title">
+						<input type="hidden" formControlName="monthly_restrication">
+						<!-- <pre>{{ categories | json }}</pre> -->
+
+
+					</div>
+				</form>
+			</div>
+		</div>
+		<div class="col-lg-4 col-md-4 col-12" style="margin-top: -54px;">
+			<div class="table-responsive table-white ">
+				<table class="table theme-table" id="abc">
+					<thead>
+						<tr>
+							<th>Parcel Title</th>
+						</tr>
+					</thead>
+					<tbody>
+						<ng-container *ngIf="parcel_name.length>0;else emptyBlock">
+							<tr *ngFor="let parcelTitle of parcel_name let i = index">
+								<td>{{parcelTitle}}</td>
+							</tr>
+						</ng-container>
+						<ng-template #emptyBlock>
+							<tr>
+								<td colspan="4">No Record Found</td>
+							</tr>
+						</ng-template>
+					</tbody>
+				</table>
+			</div>
+			<div class="table-responsive table-white table_qty_show">
+				<table class="table theme-table" id="abc">
+					<thead>
+						<tr>
+							<!-- <th class="sm-show">Barcode</th> -->
+							<th class="col-4">Item</th>
+							<th>Qty</th>
+							<th class="sm-show">Action</th>
+						</tr>
+					</thead>
+					<tbody>
+						
+						<ng-container *ngIf="donated_items.length>0;else emptyBlock">
+						
+							<tr *ngFor="let item of donated_items let i = index" class="item-{{item.id}}">
+								<!-- <pre>{{ donated_items | json }}</pre> -->
+								<!-- <td class="sm-show">{{item.barcode}}</td> -->
+								<td class="left-align-title">{{item.item_name}}</td>
+								<!-- <td>{{item.quantity}}</td> -->
+								<td>
+									<div class="form-group col-md-12 col-lg-12 col-sm-12 col-12">
+										<div class="input-group qty-select">
+											<span class="input-group-btn">
+												<button type="button" class="btn-number" data-type="minus"
+													[attr.data-field]="'adult_17_24_' + i" [ngClass]="item.limited_category_title=='Green' ? 'disableBtn' : ''"><i
+														class="fa fas fa-minus" ></i></button>
+											</span>
+											<div class="input-number form-control">
+												<input formControlName="quantity" [value]="item.quantity"
+													type="number" [id]="'adult_17_24_' + i"
+													[class]="'no-spinner adult_17_24_' + i" min="1"
+													oninput="validity.valid||(value='');"
+													(change)="check_max_limit($event, item.limited_category_id,item.id)"
+                                                     
+													>
+													<!-- <input
+													[formControlName]="'adult_17_24_' + i"
+													[value]="item.quantity"
+													type="number"
+													[id]="'adult_17_24_' + i"
+													class="no-spinner"
+													min="1"
+													oninput="validity.valid||(value='');"
+													(change)="check_max_limit($event, item.limited_category_id, item.id)"
+													[disabled]="isGreenItemLocked(item.id)"> -->
+											</div>
+											<span class="input-group-btn">
+												<button type="button" class="btn-number" data-type="plus"
+													[attr.data-field]="'adult_17_24_' + i" [ngClass]="item.limited_category_title=='Green' ? 'disableBtn' : ''"><i
+														class="fa fas fa-plus"></i></button>
+											</span>
+										</div>
+									</div>
+								</td>
+								<td class="sm-show"><!--<button type="button" (click)="editDonationItem(i)" title="Edit"
+										class="btn btn-sm btn-success"><i class="fa fa-pencil-alt"></i></button> -->
+									<button type="button" (click)="DeleteDonationItem(i)" title="Delete"
+										class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
+								</td>
+							</tr>
+							<!-- <tr class="total-row">
+								<td colspan="3" style="background-color: #367eb0; color: white;">
+									<div class="col-2">
+										<span>Total</span>
+										<span style="margin-left: 770%;">{{ donated_items.length }} Items</span>
+									</div>
+								</td>
+							</tr>
+
+							<tr class="total-row">
+								<td colspan="2" style="text-align: left;">Total Parcles</td>
+								<td>
+									<div class="form-group col-md-12">
+										<div class="input-group qty-select">
+											<span class="input-group-btn">
+												<button type="button" class="btn-number" data-type="minus"
+													data-field="adult_17_24"><i class="fa fas fa-minus"></i></button>
+											</span>
+											<div class="input-number form-control">
+												<input formControlName="adult_17_24" type="number" id="adult_17_24"
+													class="adult_17_24" min="1" value="1">
+											</div>
+											<span class="input-group-btn">
+												<button type="button" class="btn-number" data-type="plus"
+													data-field="adult_17_24"><i class="fa fas fa-plus"></i></button>
+											</span>
+										</div>
+									</div>
+								</td>
+							</tr> -->
+						</ng-container>
+						
+
+						
+
+							
+
+						
+						<ng-template #emptyBlock>
+							<tr>
+								<td colspan="4">No Record Found</td>
+							</tr>
+						</ng-template>
+					</tbody>
+				</table>
+
+			
+			</div>
+			<div class="table-responsive table-white">
+			<table class="table theme-table" id="abc">
+
+			<tr class="total-row">
+								<!-- <td>Total</td> -->
+								<td colspan="3" style="background-color: #367eb0; color: white;">
+									<div class="col-2">
+										<span>Total</span>
+										<span style="margin-left: 770%;">{{ donated_items.length }} Items</span>
+									</div>
+								</td>
+							</tr>
+
+							<tr class="total-row">
+								<td colspan="2" style="text-align: left;">Total Parcles</td>
+								<td>
+									<div class="form-group col-md-12">
+										<div class="input-group qty-select">
+											<span class="input-group-btn">
+												<button type="button" class="btn-number" data-type="minus"
+													data-field="adult_17_24"><i class="fa fas fa-minus"></i></button>
+											</span>
+											<div class="input-number form-control">
+												<input formControlName="adult_17_24" type="number" id="adult_17_24"
+													class="adult_17_24" min="1" value="1">
+											</div>
+											<span class="input-group-btn">
+												<button type="button" class="btn-number" data-type="plus"
+													data-field="adult_17_24"><i class="fa fas fa-plus"></i></button>
+											</span>
+										</div>
+									</div>
+								</td>
+							</tr>
+							</table>
+							</div>
+				<div class="text-right">
+				<!-- <button type="button" data-toggle="modal" data-target="#BagQtyModal" class="btn btn-success btn-expand"
+					[disabled]="!donationForm.valid || donated_items.length<=0"> Submit</button> -->
+
+				<button type="submit" class="btn btn-success btn-expand" (click)="addDonationParcel()"
+					[disabled]="donated_items.length<=0"> Served</button>
+			</div>
+			
+		</div>
+	</div>
+</div>
+
+<div class="modal" id="BagQtyModal">
+	<div class="modal-dialog modal-lg modal-dialog-centered">
+		<div class="modal-content">
+			<div class="modal-header"> <span>Parcel Quantity</span>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-section">
+					<div class="form-group">
+						<label>Number of Parcels</label>
+						<input [(ngModel)]="bag_qty" type="number" class="form-control" min="0" required="required"
+							autofocus>
+					</div>
+					<div class="alert alert-danger error-message" *ngIf="bagQtyError">
+						Please enter a value greater than 0.
+					</div>
+					<div class="form-actions">
+						<button type="submit" class="btn btn-success btn-expand" (click)="addDonationParcel()"
+							[disabled]="donated_items.length<=0"> Save</button>
+						<button type="submit" class="btn btn-success-invert btn-expand"
+							(click)="addDonationParcel(true)" [disabled]="donated_items.length<=0"> Save &
+							Print</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<div class="modal" id="DonationStatusModal">
+	<div class="modal-dialog modal-lg modal-dialog-centered">
+		<div class="modal-content">
+			<div class="modal-header">Donation Status
+				<button type="button" class="close" data-dismiss="modal" (click)="cancelStatus()">&times;</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-section">
+					<form [formGroup]="donationStatusForm">
+						<div class="form-group">
+							<label for="delivered_id">Delivered By<span>*</span></label>
+							<input type="text" formControlName="delivered_by" id="delivered_by" class="form-control"
+								autofocus required>
+							<span class="error"
+								*ngIf="!donationStatusForm.get('delivered_by').valid && donationStatusForm.get('delivered_by').touched">The
+								Delivered By field is required</span>
+						</div>
+						<div class="form-group" *ngIf="donationForm.value.status == 1">
+							<label for="delivered_id">Received By<span>*</span></label>
+							<input type="text" formControlName="received_by" id="received_by" class="form-control">
+						</div>
+						<div class="form-group">
+							<label for="delivered_id">Delivery Date<span>*</span></label>
+							<input
+								[bsConfig]="{adaptivePosition: true, containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false }"
+								bsDatepicker readonly placeholder="DD-MM-YYYY" formControlName="delivery_date"
+								id="delivery_date" class="form-control" required>
+							<span class="error"
+								*ngIf="!donationStatusForm.get('delivery_date').valid && donationStatusForm.get('delivery_date').touched">The
+								delivery date field is required</span>
+						</div>
+						<div class="form-group">
+							<label for="comments">Comments</label>
+							<textarea placeholder="Comments" formControlName="comments" id="comments"
+								class="form-control"></textarea>
+						</div>
+						<div class="form-actions d-flex">
+							<button type="button" class="btn btn-success" (click)="DonationStatusDetails()"
+								[disabled]="!donationStatusForm.valid"> Submit</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- <app-add-item [stockManagement]="stockManagement" [startValueCategory]="startValueCategory" [itemdata]="itemdata"
+	[resetItemdata]="resetItemdata" (childOutput)="processParent($event)"></app-add-item> -->

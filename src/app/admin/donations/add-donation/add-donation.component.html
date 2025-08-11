@@ -1,0 +1,125 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Donation Management</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../../../']">Home</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['../../../donors']">Donors</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['../../']">Donation Management <small>(Incoming)</small></a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add Donation</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="card card-detail mb20" *ngIf="donor_detail.person">
+    <div class="card-header"> Donor Details ({{donor_detail.person.first_name}} {{donor_detail.person.last_name}})<a class="collapse-icon collapsed" data-toggle="collapse" href="#collapse" role="button" aria-expanded="false" aria-controls="collapse"></a></div>
+    <div class="card-body collapse" *ngIf="donor_detail.person" id="collapse">
+      <div class="item" *ngIf="donor_detail.entity_type=='company'"> Organisation: {{donor_detail.organization}}</div>
+      <div class="item"> Name: {{donor_detail.person.first_name}} {{donor_detail.person.last_name}}</div>
+      <div class="item"> Email: {{donor_detail.person.email}}</div>
+      <div class="item"> Phone: {{donor_detail.person.phone}}</div>
+      <div class="item"> Address: {{donor_detail.person.line1}} {{donor_detail.person.line2}} {{donor_detail.person.city}}, {{donor_detail.person.postcode}}</div>
+    </div>
+  </div>
+  <div class="row">
+	<div class="col-lg-5 col-md-6 col-12">
+    <div class="form-section form-section-sm">
+    <button (click)="resetAllItemForms();" type="button" class="btn btn-success btn-sm btn-right goods_type" data-toggle="modal" data-target="#AddItemModal"> Add New Item</button>
+    <form [formGroup]="addDonationItemForm" (ngSubmit)="onSubmit(addDonationItemForm)">
+      <input type="hidden" formControlName="item_index" id="item_index">
+      <div class="row">
+		<div class="form-group col-md-12">
+		  <label>Donation type<span>*</span></label>
+		  <div class="form-check-inline">
+			<label class="form-check-label">
+			  <input type="radio" id="goods_type" class="form-check-input" name="type" formControlName="type" value="1" (click)="donationType('1')">
+			  Goods </label>
+		  </div>
+		  <div class="form-check-inline">
+			<label class="form-check-label">
+			  <input type="radio" id="cash_type" class="form-check-input" name="type" formControlName="type" value="2" (click)="donationType('2')">Cash</label>
+		  </div>
+		</div>
+        <div class="form-group col-md-12 cash_type d-none">
+          <label for="amount">Amount<span>*</span></label>
+          <input formControlName="amount" type="number" id="amount" value="0" min="0" step="any" class="form-control">
+          <div class="form-control-feedback"> 
+            <span *ngIf="fbc.amount.errors?.required && fbc.amount.touched">The amount field is required.</span>
+            <span *ngIf="fbc.amount.errors?.min && fbc.amount.touched">The Amount field should be greater than 0.</span> 
+          </div>
+        </div>	  
+        <div class="form-group col-md-12 goods_type">
+          <label for="barcode">Barcode</label>
+          <input formControlName="barcode" (change)="loadItemDetails($event, 'barcode')" type="text" class="barcode-input form-control" autofocus>
+        </div>
+        <div class="form-group col-md-12 goods_type">
+          <label for="id">Item<span>*</span></label>
+          <div class="input-group">
+            <select2 name="id" [data]="items" [value]="startValueItem" ngDefaultControl formControlName="id" (valueChanged)="ItemselectedValue($event, 'id', addDonationItemForm);"></select2>
+            <div class="input-group-append">
+              <button type="button" id="DetailBtn" [disabled]="fbc.id.errors?.required" (click)="ViewItemDetail()" title="View Details" class="btn btn-success" data-toggle="modal" data-target="#AddItemModal"><i class="fa fa-clipboard-list"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group col-md-6 goods_type">
+          <label for="stock_quantity">Quantity<span>*</span></label>
+          <input formControlName="stock_quantity" type="number" id="stock_quantity" class="form-control" value="1">
+          <div class="form-control-feedback"> <span *ngIf="fbc.stock_quantity.errors?.required && fbc.stock_quantity.touched">The Stock quantity field is required.</span><span *ngIf="fbc.stock_quantity.errors?.min && fbc.stock_quantity.touched">The Stock quantity field should be greater than 0.</span> </div>
+        </div>
+        <div class="form-group col-md-6 goods_type" style="display: none;">
+          <label for="expiry_date">Expiry Date<span>*</span></label>
+          <input formControlName="expiry_date" [bsConfig]="{adaptivePosition: true, containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false}" [minDate]="today" bsDatepicker readonly  placeholder="DD-MM-YYYY" id="expiry_date" class="form-control">
+          <div class="form-control-feedback"> <span *ngIf="fbc.expiry_date.errors?.required && fbc.expiry_date.touched">The Expiry date field is required.</span> </div>
+        </div>
+        <div class="form-actions col-md-12 goods_type">
+          <button (click)="resetAllItemForms()" type="button" class="btn btn-success-invert"> Reset</button>
+          <button (click)="addDonationItem()" id="SubmitBtn" type="button" class="btn btn-success enter-btn" [disabled]="addDonationItemForm.invalid"> Add Item</button>
+        </div>
+        <div class="form-actions col-md-12 cash_type d-none">
+			<button type="button" class="btn btn-success enter-btn" (click)="addCashDonation()" [disabled]="addDonationItemForm.invalid"> Save</button>
+			<button type="button" class="btn btn-success-invert" (click)="addCashDonation(true)" [disabled]="addDonationItemForm.invalid"> Save & Print</button>
+        </div>
+      </div>
+    </form>
+  </div>
+	</div>
+	<div class="col-lg-7 col-md-6 col-12 goods_type">
+		<div class="table-responsive table-white">
+    <table class="table theme-table" id="abc">
+      <thead>
+        <tr>
+          <th class="sm-show">Barcode</th>
+          <th>Item</th>
+          <th>Qty</th>
+          <!-- <th>Exp. Date</th> -->
+          <th class="sm-show">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="donated_items.length>0;else emptyBlock">
+          <tr *ngFor="let item of donated_items let i = index" class="item-{{item.id}}">
+            <td>{{item.barcode}}</td>
+            <td>{{item.item_name}}</td>
+            <td>{{item.stock_quantity}}</td>
+            <!-- <td>{{item.expiry_date | date:'dd-MM-yyyy'}}</td> -->
+            <td class="sm-show"><button type="button" (click)="editDonationItem(i)" title="Edit" class="btn btn-sm btn-success"><i class="fa fa-pencil-alt"></i></button>
+              <button type="button" (click)="DeleteDonationItem(i)" title="Delete" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button></td>
+          </tr>
+        </ng-container>
+        <ng-template #emptyBlock>
+          <tr>
+            <td colspan="5">No Record Found</td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table>
+  </div>
+  <div class="form-actions text-right goods_type">
+    <button type="submit" class="btn btn-success btn-expand" (click)="addDonation()" [disabled]="donated_items.length<=0"> Save</button>
+    <button type="submit" class="btn btn-success-invert btn-expand" (click)="addDonation(true)" [disabled]="donated_items.length<=0"> Save & Print</button>
+  </div>
+	</div>
+  </div>
+</div>
+<app-add-item [startValueCategory]="startValueCategory" [itemdata]="itemdata" [resetItemdata]="resetItemdata" (childOutput)="processParent($event)"></app-add-item>

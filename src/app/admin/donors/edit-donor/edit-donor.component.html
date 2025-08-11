@@ -1,0 +1,105 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Edit Donor</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../../../']">Home</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['../../']">Donor Management</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit Donor</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+	<form [formGroup]="editDonorForm">
+    <div class="form-section">
+	<div class="form-group">
+		<label>Donor type<span>*</span></label>
+        <div class="form-check-inline">
+		  <label class="form-check-label">
+			<input type="radio" class="form-check-input" name="entity_type" formControlName="entity_type" value="individual" (click)="donor_type('individual')" checked>Individual
+		  </label>
+		</div>
+		<div class="form-check-inline">
+		  <label class="form-check-label">
+			<input type="radio" class="form-check-input" name="entity_type" formControlName="entity_type" value="company" (click)="donor_type('company')">Company
+		  </label>
+		</div>
+		<div class="form-control-feedback">
+			<span *ngIf="!fbc.city.valid && fbc.city.touched">The Donor type field is required.</span>
+		</div>
+      </div>	  
+	  <div class="form-group organization-container d-none">
+		<label>Organisation<span>*</span></label>
+		<input formControlName="organization" type="text" id="organization" class="form-control">
+		<div class="form-control-feedback">
+			<span *ngIf="!fbc.organization.valid && fbc.organization.touched">The Organisation field is required.</span>
+		</div>
+      </div>
+      <div class="form-group">
+		<label>First Name<span>*</span></label>
+		<input formControlName="first_name" type="text" id="firstName" class="form-control">
+		<div class="form-control-feedback">
+			<span *ngIf="!fbc.first_name.valid && fbc.first_name.touched">The First name field is required.</span>
+		</div>	
+      </div>
+      <div class="form-group">
+		<label>Last Name<span>*</span></label>
+        <input formControlName="last_name" type="text" id="lastName" class="form-control">
+		<div class="form-control-feedback">
+			<span *ngIf="!fbc.last_name.valid && fbc.last_name.touched">The Last name field is required.</span>
+		</div>	
+      </div>
+      <div class="form-group">
+		<label>Contact Number<span>*</span></label>
+        <input formControlName="phone" type="text" id="inputTelephone" class="form-control">
+		<div class="form-control-feedback">
+			<span *ngIf="fbc.phone.errors?.required && fbc.phone.touched">The Contact number field is required.</span>
+			<span *ngIf="fbc.phone.errors?.InvalidTelephone">Please enter a valid contact number.</span>
+		</div>	
+      </div>
+      <div class="form-group">
+		<label>Email<span>*</span></label>
+        <input formControlName="email" type="email" id="inputEmail" class="form-control">
+		<div class="form-control-feedback">
+			<span *ngIf="fbc.email.errors?.required && fbc.email.touched">The Email field is required.</span>
+			<span *ngIf="fbc.email.errors?.email">Please enter a valid email address.</span>
+		</div>	
+      </div>
+	  <div class="form-group">
+        <label>Address Line 1<span>*</span></label>
+        <input formControlName="line1" type="text" id="line1" class="form-control">
+		<div class="form-control-feedback">
+			<span *ngIf="!fbc.line1.valid && fbc.line1.touched">The Address Line 1 field is required.</span>
+		</div>	
+      </div>
+	  <div class="form-group">
+        <label>Address line 2</label>
+        <input formControlName="line2" type="text" id="line2" class="form-control">
+		<div class="form-control-feedback">
+			<span *ngIf="!fbc.line2.valid && fbc.line2.touched">The Address Line 2 field is required.</span>
+		</div>	
+      </div>
+	  <div class="form-group">
+        <label>City<span>*</span></label>
+        <input formControlName="city" type="text" id="city" class="form-control">
+		<div class="form-control-feedback">	
+			<span *ngIf="!fbc.city.valid && fbc.city.touched">The City field is required.</span>
+		</div>	
+      </div>
+	  <div class="form-group">
+        <label>Postcode<span>*</span></label>
+        <input formControlName="postcode" type="text" id="postcode" class="form-control">
+		<div class="form-control-feedback">
+			<span *ngIf="fbc.postcode.errors?.required && fbc.postcode.touched">The Postcode field is required.</span>
+			<span *ngIf="fbc.postcode.errors?.InvalidPostcode">Please enter a valid postcode.</span>
+		</div>	
+      </div>	
+	  <div class="form-actions d-flex">
+		<button type="submit" class="btn btn-success" (click)="onSubmit(editDonorForm, 0)"  [disabled]="editDonorForm.invalid">Submit</button>
+		<button type="submit" class="btn btn-success" (click)="onSubmit(editDonorForm, 1)"  [disabled]="editDonorForm.invalid">Submit & Continue Donation</button>
+      </div>
+    </div>
+	</form>
+</div>
+  

@@ -1,0 +1,85 @@
+<ng-container>
+  <nav class="navbar-expand-lg">
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarResponsive"
+      aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation"> <span
+        class="navbar-toggler-icon"><i class="fa fa-bars"></i></span> </button>
+    <div class="navbar-collapse collapse" id="navbarResponsive">
+      <ul class="navbar-nav">
+        <li class="nav-item mobile-only profile-nav">
+          <img src="./assets/images/user-black.png" alt="Username">
+          <span>Hello {{username}}</span>
+        </li>
+        <li class="nav-item" *ngIf="authService.hasPermission('dashboard')"> <a (click)="_navigate('dashboard')"
+            routerLinkActive="active">
+            <img src="./assets/images/dashboard.png" class="single" alt="Dashboard">
+            Dashboard</a> </li>
+        <!-- <li class="nav-item" *ngIf="authService.hasPermission('dashboard')"> <a (click)="_navigate('wards')" routerLinkActive="active">
+            <img src="./assets/images/dashboard.png" class="single" alt="Dashboard">
+            Ward</a> </li> -->
+        <!-- <li class="nav-item" *ngIf="authService.hasPermission('delivery_schedule_management')"> <a (click)="_navigate('delivery-schedule')">
+          <img src="./assets/images/calander.png" class="single" alt="schedule">
+          Delivery Schedule</a> </li> -->
+        <li class="nav-item"
+          *ngIf="authService.hasPermission('delivery_schedule_management') && authPcake == 'Full' && schedualepacke == 'order'"> <a
+            (click)="_navigate('delivery-schedule')">
+            <img src="./assets/images/calander.png" class="single" alt="schedule">
+            Delivery Schedule</a> </li>
+        <li class="nav-item"
+          *ngIf="authService.hasPermission('delivery_schedule_management') && authPcake == 'Schedule' && schedualepacke == 'order'">
+          <a (click)="_navigate('delivery-schedule')">
+            <img src="./assets/images/calander.png" class="single" alt="schedule">
+            Delivery Schedule</a>
+        </li>
+        <!-- <li class="nav-item"
+          *ngIf="authService.hasPermission('delivery_schedule_management') && authPcake == 'Schedule' && schedualepacke == 'time'"> -->
+          <li class="nav-item"  *ngIf="authService.hasPermission('delivery_schedule_management') && authPcake == 'Full' && schedualepacke == 'time'">
+          <a (click)="_navigate('receiver-check-in/in')">
+            <img src="./assets/images/calander.png" class="single" alt="schedule">
+            Check In</a>
+        </li>
+
+          <li class="nav-item"  *ngIf="authService.hasPermission('delivery_schedule_management') && authPcake == 'Schedule' && schedualepacke == 'time'">
+          <a (click)="_navigate('receiver-check-in/in')">
+            <img src="./assets/images/calander.png" class="single" alt="schedule">
+            Check In</a>
+        </li>
+
+        <li class="nav-item" *ngIf="authService.hasPermission('donor_management')"> <a (click)="_navigate('donors')">
+            <img src="./assets/images/donor.png" class="single" alt="Donors">
+            Donors</a> </li>
+        <li class="nav-item" *ngIf="authService.hasPermission('donation_parcel_management')"> <a
+            (click)="_navigate('donation-parcels')">
+            <img src="./assets/images/parcel.png" class="single" alt="Parcels">
+            Food Parcels <small>(Outgoing)</small></a> </li>
+        <li class="nav-item" *ngIf="authService.hasPermission('donation_management')"> <a
+            (click)="_navigate('donations')">
+            <img src="./assets/images/donor.png" class="single" alt="donations">
+            Food / Cash <small>(Incoming)</small></a> </li>
+        <li class="nav-item" *ngIf="authService.hasPermission('receiver_management')"> <a
+            (click)="_navigate('receivers')">
+            <img src="./assets/images/receiver.png" class="single" alt="Receiver">
+            Clients</a> </li>
+        <li class="nav-item"
+          *ngIf="authService.hasPermission('delivery_schedule_management') && authPcake == 'Schedule' && schedualepacke == 'time'">
+          <a (click)="_navigate('case-management')">
+            <img src="./assets/images/case-management.png" class="single" alt="Case">
+            Case Management</a>
+        </li>
+        <li class="nav-item" *ngIf="authService.hasPermission('referrer_management')"> <a
+            (click)="_navigate('referrers')">
+            <img src="./assets/images/referrer.png" class="single" alt="Referrer">
+            Referrers</a> </li>
+        <li class="nav-item" *ngIf="authService.hasPermission('report_management')"> <a (click)="_navigate('reports')">
+            <img src="./assets/images/reports.png" class="single" alt="Reports">
+            Reports</a> </li>
+        <li class="nav-item mobile-only"> <a (click)="_navigate('users/profile/change-password')">
+            <img src="./assets/images/password.png" class="single" alt="Change Password">
+            Change Password</a> </li>
+        <li class="nav-item mobile-only"> <a (click)="logout()">
+            <img src="./assets/images/logout.png" alt="Logout">
+            Logout</a> </li>
+        <!-- <li class="nav-item" *ngIf="authService.hasPermission('settings')"> <a (click)="_navigate('settings')"><img src="./assets/images/settings.png" class="single" alt="settings">Settings</a> </li> -->
+      </ul>
+    </div>
+  </nav>
+</ng-container>

@@ -1,0 +1,32 @@
+<div class="container main-container">
+  <div class="row main-items">
+    <div class="col-lg-4 col-md-6" *ngIf="authService.hasPermission('report_management::donor_report')"> <a class="item" routerLink="donor" routerLinkActive="active">
+      <img src="assets/images/donor.png" alt="Receiver">
+      <h5>Donors Report</h5>
+      </a> </div>
+    <div class="col-lg-4 col-md-6" *ngIf="authService.hasPermission('report_management::donation_report')"> <a class="item" routerLink="donation">
+      <img src="assets/images/packets.png" alt="Donation Parcels">
+      <h5>Food / Cash Report <small>(Incoming)</small></h5>
+      </a> </div>
+    <div class="col-lg-4 col-md-6" *ngIf="authService.hasPermission('report_management::referrer_report')"> <a class="item" routerLink="referrer">
+      <img src="assets/images/referrer.png" alt="Referrer">
+      <h5>Referrer Organisations Report</h5>
+      </a> </div>
+    <div class="col-lg-4 col-md-6" *ngIf="authService.hasPermission('report_management::receiver_report')"> <a class="item" routerLink="receiver">
+      <img src="assets/images/receiver.png" alt="Donation Management">
+      <h5>Food Parcel Clients Report</h5>
+      </a> </div>
+    <div class="col-lg-4 col-md-6" *ngIf="authService.hasPermission('report_management::donated_parcel_report')"> <a class="item" routerLink="donated-parcel">
+      <img src="assets/images/parcel.png" alt="User">
+      <h5>Food Parcels Report <small>(Outgoing)</small></h5>
+      </a> </div>
+    <div class="col-lg-4 col-md-6" *ngIf="authService.hasPermission('report_management::item_report')"> <a class="item" routerLink="item">
+      <img src="assets/images/items.png" alt="Items">
+      <h5>Items Report</h5>
+      </a> </div>
+    <div class="col-lg-4 col-md-6" *ngIf="authService.hasPermission('report_management::user_report')"> <a class="item" routerLink="user">
+      <img src="assets/images/user-management.png" alt="User Management">
+      <h5>Users Report</h5>
+      </a> </div>
+  </div>
+</div>

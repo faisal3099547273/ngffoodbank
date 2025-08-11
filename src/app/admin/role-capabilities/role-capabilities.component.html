@@ -1,0 +1,51 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Role Capabilities</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a (click)="router.navigateByUrl('admin')">Home</a></li>
+        <li class="breadcrumb-item"><a (click)="router.navigateByUrl('admin/settings')">All Settings</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Role Capabilities</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <form id="roleCapabilitiesForm" method="POST">
+    <div class="form-section">
+      <div class="form-group">
+        <select name="role_id" id="role" (change)="loadRoleCapabilities($event)" class="form-control" required autofocus>
+          <option value="">Select role</option>
+          <option *ngFor="let role of roles" value="{{role.id}}" [selected]="role_id == role.id">{{role.title}}</option>
+        </select>
+        <div class="form-control-feedback"> <span *ngIf="roleCapabilitiesForm.get('role').errors?.required && roleCapabilitiesForm.get('role').touched">The Role field is required.</span> </div>
+      </div>
+      <div class="row d-block" id="roleCapabilities">
+		<ng-container *ngFor="let x of rolesArray">
+        <div class="col-lg-4 col-md-6 col-sm-6 col-12" *ngIf="authService.hasPackagePermission(x.name, 'parent')">
+          <div class="card card-detail item-full">
+            <div class="card-header">{{x.title}}
+              <input type="checkbox" class="check-all" value="all">
+            </div>
+            <div class="card-body">
+			<ng-container *ngFor="let z of x.values">
+              <div class="item" *ngIf="authService.hasPackagePermission(x.name+'::'+z.key)">
+                <div class="form-check-inline">
+                  <label class="form-check-label">
+                    <input type="checkbox" class="form-check-input" name="capabilities[{{x.name}}][]" value="{{z.key}}" [checked]="z.checked == true">
+                    {{z.title}} </label>
+                </div>
+              </div>
+			  </ng-container>
+            </div>
+          </div>
+        </div>
+		 </ng-container>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-success w-100" (click)="onSubmit()" [disabled]="role_id ==''"> Save</button>
+      </div>
+    </div>
+  </form>
+  
+</div>

@@ -1,0 +1,114 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Company Management</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../../']">Home</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['../../settings']">All Settings</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['../']">Company Management</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add Company</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="form-section">
+    <form [formGroup]="addCompanyForm" (ngSubmit)="onSubmit(addCompanyForm)">
+      <div class="form-group">
+        <label for="company_name">Company Name<span>*</span></label>
+        <input formControlName="company_name" type="text" id="company_name" class="form-control" required="required" autofocus>
+        <div class="form-control-feedback">
+			<span *ngIf="addCompanyForm.get('company_name').errors?.required && addCompanyForm.get('company_name').touched">The Company Name field is required.</span>
+		</div>	
+      </div>
+      <div class="form-group">
+        <label for="company_name">Package<span>*</span></label>
+        <select formControlName="package" class="form-control" required="required">
+			<option value="Full">Full</option>
+			<option value="Schedule">Schedule</option>
+			<option value="Referral">Referral</option>
+		</select>
+        <div class="form-control-feedback">
+			<span *ngIf="addCompanyForm.get('package').errors?.required && addCompanyForm.get('package').touched">The Package field is required.</span>
+		</div>	
+      </div>
+      <div class="form-group">
+        <label for="schedule_type">Schedule Type<span>*</span></label>
+        <select formControlName="schedule_type" class="form-control" required="required">
+			<option value="0">Daily</option>
+			<option value="1">Weekly</option>
+		</select>
+        <div class="form-control-feedback">
+			<span *ngIf="addCompanyForm.get('schedule_type').errors?.required && addCompanyForm.get('schedule_type').touched">The Schedule Type field is required.</span>
+		</div>	
+      </div>
+      <div class="form-group">
+        <label for="phone">Contact Number</label>
+        <input formControlName="phone" type="text" id="phone" class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="email">Email address<span>*</span></label>
+        <input formControlName="email" type="email" id="email" class="form-control">
+		<div class="form-control-feedback">
+			<span *ngIf="addCompanyForm.get('email').errors?.required && addCompanyForm.get('email').touched">The Email field is required.</span>
+			<span *ngIf="addCompanyForm.get('email').errors?.pattern && addCompanyForm.get('email').touched">Please provide a valid email address.</span>
+		</div>	
+      </div>
+      <div class="form-group">
+        <label for="address">Address</label>
+        <input formControlName="address" type="text" id="address" class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="max_referral_service_limit">Max Referral Service Limit</label>
+        <input formControlName="max_referral_service_limit" type="number" id="max_referral_service_limit" class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="default_referral_service_limit">Default Referral Service Limit</label>
+        <input formControlName="default_referral_service_limit" type="number" id="default_referral_service_limit" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label for="shourt_field">Shourt Fields</label>
+        <select formControlName="shourt_field" class="form-control" id="shourt_field">
+			<option value="0" selected>Enable</option>
+			<option value="1">Disable</option>
+		</select>
+       
+      </div>
+
+      <div class="form-group">
+        <label for="anomize_mont">Select Month For Anomize Data</label>
+        <select formControlName="anomize_month" class="form-control" id="anomize_month">
+			<option value="6" selected>6</option>
+			<option value="12">12</option>
+			<option value="18">18</option>
+			<option value="24">24</option>
+			<option value="30">30</option>
+			<option value="36">36</option>
+			<option value="42">42</option>
+			<option value="48">48</option>
+			<option value="54">54</option>
+			<option value="60">60</option>
+		</select>
+       
+      </div>
+      
+      <div class="form-group">
+        <label for="receiver_form">Receiver Form</label>
+        <input formControlName="receiver_form" type="number" id="receiver_form" class="form-control">
+      </div>
+      <div class="form-group"> 
+        <!-- Image Preview -->
+        <div class="imagePreview" *ngIf="imageURL && imageURL !== ''">
+          <img [src]="imageURL" [alt]="" style="max-width:250px;max-height: 250px;">
+        </div>
+        <div class="form-label-group">
+          <input type="file" (change)="showPreview($event.target.files)" accept="image/*">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success w-100" [disabled]="addCompanyForm.invalid"> Add Company</button>
+      </div>
+    </form>
+  </div>
+</div>

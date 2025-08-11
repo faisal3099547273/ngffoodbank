@@ -1,0 +1,233 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Receiver Management</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../']">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Receiver Management</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="row listing-header">
+    <div class="col-lg-3 col-md-8 col-12 search-section">
+      <div class="input-group md-form form-sm form-2">
+        <input type="text" [(ngModel)]="searchTerm" id="searchTerm" class="form-control" placeholder="Search" aria-label="Search">
+        <div class="input-group-append"> <span class="input-group-text red lighten-3" (click)="listAllReceiver(0)"><i class="fas fa-search text-grey"
+        aria-hidden="true"></i></span> </div>
+      </div>
+    </div>
+    <div class="col-lg-9 col-md-4 col-12 actions"> <a class="btn btn-success" routerLink="add"><i class="fa fa-plus"></i> Add New Receiver</a> </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table theme-table">
+      <thead>
+        <tr>
+          <th class="sm-show">Name</th>
+          <th>Email / Phone</th>
+          <th>Parcels Status</th>
+          <th>Service Dates</th>
+          <th>Status</th>
+          <th>Dated</th>
+          <th class="sm-show">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="receivers.length > 0;else emptyBlock">
+          <tr *ngFor="let receiver of receivers">
+            <td class="sm-show">{{receiver.person.title}} {{receiver.person.first_name}} {{receiver.person.last_name}}</td>
+            <td><div *ngIf="receiver.person.email!=''"> <a href="mailto:{{receiver.person.email}}"><i class="fa fa-envelope"></i> {{receiver.person.email}}</a> </div>
+              <div *ngIf="receiver.person.phone!=''"> <a href="tel:{{receiver.person.phone}}"><i class="fa fa-phone"></i> {{receiver.person.phone}}</a> </div></td>
+            <td> Delivered: {{reeiver.total_parcel_received_count}}<br/>
+              No Answer: {{receiver.total_parcel_no_answer_count}} </td>
+            <td><ng-container *ngIf="receiver.referrers[0].pivot.service_end_time < today;else serviceBlock"> <span class="red">Service Ended at {{receiver.referrers[0].pivot.service_end_time | date:'mediumDate'}}</span><br>
+              <button type="button" title="Edit" (click)="addNewReferral(receiver.id)" class="btn btn-sm btn-success mt10"><i class="fa fa-plus"></i> Add New Referral</button></ng-container>
+              <ng-template #serviceBlock>
+                <ng-container *ngIf="receiver.referrers[0].pivot.status == 1"> {{receiver.referrers[0].pivot.service_start_time | date:'mediumDate'}} - {{receiver.referrers[0].pivot.service_end_time | date:'mediumDate'}}</ng-container>
+              </ng-template>
+              <ng-container *ngIf="receiver.referrers[0].pivot.status == 0 && receiver.referrers[0].pivot.service_end_time > today"> <span class="red">{{receiver.referrers[0].pivot.service_start_time | date:'mediumDate'}} - {{receiver.referrers[0].pivot.service_end_time | date:'mediumDate'}} <br>
+                  Referral Pending Approval </span> </ng-container></td>
+            <td><ng-container *ngIf="receiver.person.status == 0;else elseStatusBlock">
+                <button class="btn btn-sm btn-warning">Inactive</button>
+              </ng-container>
+              <ng-template #elseStatusBlock>
+                <button class="btn btn-sm btn-success">Active</button>
+              </ng-template></td>
+            <td>{{receiver.created_at | date:'dd/MM/yyyy'}}</td>
+            <td class="sm-show"><button type="button" title="Schedule Dates" class="btn btn-sm btn-success" (click)="listReceiverSchedule(receiver.referrers[0].pivot.id)" *ngIf="receiver.person.status > 0"><i class="fa fa-calendar-alt"></i></button>
+              <button type="button" class="btn btn-sm btn-info" (click)="viewRecord(receiver.id)"><i class=" fa fa-eye"></i></button>
+              <button type="button" title="View Referral History" class="btn btn-sm btn-info" (click)="viewHistory(receiver.id)"><i class=" fa fa-undo"></i></button>
+              <ng-container *ngIf="receiver.person.status == 0">
+                <button type="button" title="Edit" (click)="editReceiver(receiver.id)" class="btn btn-sm btn-success"><i class="fa fa-pencil-alt"></i></button>
+                <button type="button" title="Delete" (click)="deleteReceiver(receiver.person.id)" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
+              </ng-container></td>
+          </tr>
+        </ng-container>
+        <ng-template #emptyBlock>
+          <tr>
+            <td colspan="7">No Record Found</td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table>
+    <pagination [totalItems]="total_item" [maxSize]="7" [itemsPerPage]="item_per_page" (pageChanged)="setPage($event)"></pagination>
+  </div>
+</div>
+<div class="modal" id="ViewDetailModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">View Client Details
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body modal-view" *ngIf="record_detail">
+        <div class="details">
+          <div class="group" *ngIf="record_detail.person">
+            <div class="item"><span class="heading"> Name: </span>{{record_detail.person.title}} {{record_detail.person.first_name}} {{record_detail.person.last_name}}</div>
+            <div class="item"><span class="heading"> Email: </span>{{record_detail.person.email}}</div>
+            <div class="item full-width"><span class="heading"> Address:</span> {{record_detail.person.line1}} {{record_detail.person.line2}}, {{record_detail.person.city}} - {{record_detail.person.postcode}}</div>
+          </div>
+          <ng-container *ngIf="record_detail.referrers">
+            <div class="group">
+              <div class="item"><span class="heading"> Referred By: </span>{{record_detail.referrers[0].person.first_name}} {{record_detail.referrers[0].person.last_name}}</div>
+              <div class="item"><span class="heading"> Referrer Email: </span>{{record_detail.referrers[0].person.email}}</div>
+              <div class="item"><span class="heading">Service Start: </span>{{record_detail.referrers[0].pivot.service_start_time | date:'mediumDate'}}</div>
+              <div class="item"><span class="heading">Service End: </span>{{record_detail.referrers[0].pivot.service_end_time | date:'mediumDate'}}</div>
+              <div class="item full-width" *ngIf="record_detail.referrers[0].pivot.referral_reason != ''"><span class="heading">Referral Reason: </span>{{record_detail.referrers[0].pivot.referral_reason }}</div>
+            </div>
+          </ng-container>
+          <div class="group">
+            <div class="item" *ngIf="record_detail.adult_17_24 != ''"><span class="heading">Adults age 17 – 24 yrs: </span>{{record_detail.adult_17_24}}</div>
+            <div class="item" *ngIf="record_detail.adult_25_64 != ''"><span class="heading">Adults age 25 – 64 yrs: </span>{{record_detail.adult_25_64}}</div>
+            <div class="item" *ngIf="record_detail.adult_65 != ''"><span class="heading">Adults age 65+ yrs: </span>{{record_detail.adult_65}}</div>
+            <div class="item" *ngIf="record_detail.child_0_4 != ''"><span class="heading">Children age 0 – 4 yrs: </span>{{record_detail.child_0_4}}</div>
+            <div class="item" *ngIf="record_detail.child_5_11 != ''"><span class="heading">Children age 5 – 11 yrs: </span>{{record_detail.child_5_11}}</div>
+            <div class="item" *ngIf="record_detail.child_12_16 != ''"><span class="heading">Children age 12 - 16 yrs: </span>{{record_detail.child_12_16}}</div>
+            <div class="item"><span class="heading">Cooking Facility: </span>{{record_detail.cooking_facility}}</div>
+            <div class="item"><span class="heading">Delivery Required: </span>
+              <ng-container *ngIf="record_detail.delivery_required == 1;else noDeliveryBlock">Yes</ng-container>
+              <ng-template #noDeliveryBlock>No</ng-template>
+            </div>
+            <div class="item full" *ngIf="record_detail.dietary != ''"><span class="heading">Dietary Requirement: </span>{{record_detail.dietary}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="listScheduleModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">Schedule
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:0;">
+        <div class="">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Schedule Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngIf="receiverSchedules?.length;else emptyLSMBlock">
+                <tr *ngFor="let row of receiverSchedules let i = index">
+                  <td>{{i+1}}</td>
+                  <td>{{row.schedule_date | date:'dd/MM/yyyy'}}</td>
+                  <td><ng-container *ngIf="row.parcel_receiver" [ngSwitch]="row.parcel_receiver.status"> <span class="btn-sm btn-primary" *ngSwitchCase="'0'">Pending</span> <span class="btn-sm btn-success" *ngSwitchCase="'1'">Delivered</span> <span class="btn-sm btn-warning" *ngSwitchCase="'2'">No Answer</span> <span class="btn-sm btn-danger" *ngSwitchCase="'3'">Cancel</span> </ng-container></td>
+                </tr>
+              </ng-container>
+              <ng-template #emptyLSMBlock>
+                <tr>
+                  <td colspan="3">No Record Found</td>
+                </tr>
+              </ng-template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="addNewReferralModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">Add new Referral
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-section">
+          <form [formGroup]="NewReferralForm" *ngIf="record_detail.referrers">
+            <input type="hidden" formControlName="receiver_id">
+            <input type="hidden" formControlName="referrer_id">
+            <div class="row form-group">
+              <div class="col-md-6 col-12 mb15">
+                <label for="service_time">Service Start Date<span>*</span></label>
+                <input formControlName="service_start_time" [bsConfig]="{containerClass: 'theme-dark-blue', dateInputFormat: 'DD-MM-YYYY', showWeekNumbers: false}" [minDate]="record_detail.referrers[0].pivot.service_end_time" bsDatepicker readonly  placeholder="DD-MM-YYYY" id="service_start_time" class="form-control">
+                <div class="form-control-feedback"> <span *ngIf="!NewReferralForm.get('service_start_time').valid && NewReferralForm.get('service_start_time').touched">The Service Start Date field is required.</span> </div>
+              </div>
+              <div class="col-md-6 col-12 mb15">
+                <label for="service_time">No. of weeks service required<span>*</span></label>
+                <input formControlName="service_time" type="text" id="service_time" class="form-control">
+                <div class="form-control-feedback"> <span *ngIf="NewReferralForm.get('service_time').errors?.required && NewReferralForm.get('service_time').touched">The Service Require Time field is required.</span> <span *ngIf="NewReferralForm.get('service_time').errors?.pattern">Only numeric value required.</span> </div>
+              </div>
+              <div class="col-md-12 col-12 mb15" formArrayName="referral_reason">
+                <label><strong>Main reason for support</strong><span>*</span></label>
+                <div class="form-check-inline" *ngFor="let cf of referralReasonsData; let i = index">
+                  <label class="form-check-label">
+                    <input type="checkbox" [value]="cf.value" class="form-check-input" (change)="onCheckboxChecked($event, 'referral_reason')" [checked]="cf.checked">
+                    {{cf.name}} </label>
+                </div>
+              </div>
+            </div>
+            <div class="form-actions d-flex">
+              <button type="button" class="btn btn-success btn-save-delivery" (click)="NewReferralSubmit()" [disabled]="!NewReferralForm.valid">Done</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="ReferralHistoryModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">Referral History
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:0;">
+        <div class="">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Service Date</th>
+                <th>Support Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngIf="record_detail.referrers?.length;else emptyRBlock">
+                <tr *ngFor="let row of record_detail.referrers let i = index">
+                  <td>{{row.pivot.service_start_time | date:'mediumDate'}} - {{row.pivot.service_end_time | date:'mediumDate'}}</td>
+                  <td>{{row.pivot.referral_reason}}</td>
+                  <td><ng-container [ngSwitch]="row.pivot.status"><span class="btn-sm btn-success" *ngSwitchCase="'1'">Active</span> <span class="btn-sm btn-warning" *ngSwitchCase="'0'">Inactive</span></ng-container></td>
+                  <td><ng-container *ngIf="row.pivot.admin_approval == 0 && row.pivot.status == 0 && i > 0">
+                      <button type="button" title="Delete" (click)="deleteReferral(row.pivot.id)" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
+                    </ng-container></td>
+                </tr>
+              </ng-container>
+              <ng-template #emptyRBlock>
+                <tr>
+                  <td colspan="4">No Record Found</td>
+                </tr>
+              </ng-template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

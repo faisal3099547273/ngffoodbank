@@ -1,0 +1,35 @@
+ALTER TABLE `receivers` ADD `diet_items` VARCHAR(255) NOT NULL AFTER `cooking_facility`, ADD `toiletries` VARCHAR(255) NOT NULL AFTER `diet_items`, ADD `allergies` TEXT NOT NULL AFTER `toiletries`; 
+
+
+
+
+ALTER TABLE `companies` DROP INDEX `companies_email_unique`, ADD UNIQUE `companies_email_unique` (`deleted_at`) USING BTREE; 
+ALTER TABLE `parcel_receiver` CHANGE `total_weight` `total_weight` FLOAT NOT NULL; 
+ALTER TABLE `parcel_receiver` ADD `created_by` VARCHAR(255) NOT NULL AFTER `delivery_date`; 
+ALTER TABLE `parcel_receiver` CHANGE `created_by` `created_by` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '\'\''; 
+
+
+
+ALTER TABLE `receivers` ADD `gender` VARCHAR(100) NULL DEFAULT NULL AFTER `organization`; 
+ALTER TABLE `receivers` ADD `is_employed` SMALLINT(1) NULL DEFAULT NULL AFTER `ethnicity`; 
+
+
+
+ALTER TABLE `receivers` DROP `dietary`;
+ALTER TABLE `receivers` ADD `notes` TINYTEXT NULL DEFAULT NULL AFTER `allergies`, ADD `spoken_languages` VARCHAR(255) NULL DEFAULT NULL AFTER `notes`;
+
+ALTER TABLE `companies` ADD `receiver_form` LONGTEXT NULL DEFAULT '' AFTER `logo`; 
+
+
+ALTER TABLE `companies` ADD `schedule_type` SMALLINT(1) NOT NULL DEFAULT '0' COMMENT '0: daily\r\n1:weekly' AFTER `receiver_form`; 
+
+ALTER TABLE `referrers` ADD `company_referrer` SMALLINT(1) NOT NULL DEFAULT '0' COMMENT '0:No\r\n1:Yes' AFTER `organization_type`; 
+
+ALTER TABLE `parcel_receiver` ADD `individual_receivers` VARCHAR(255) NULL DEFAULT NULL AFTER `parcel_qty`; 
+ALTER TABLE `receivers` ADD `total_parcels` INT NOT NULL DEFAULT '0' AFTER `referral_start_date`; 
+ALTER TABLE `receivers` ADD `individual_receivers` TEXT NULL DEFAULT NULL AFTER `total_parcels`; 
+ALTER TABLE `receivers` CHANGE `individual_receivers` `individual_receivers` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL; 
+
+
+CREATE TABLE `foodbank`.`wards` ( `id` BIGINT NOT NULL AUTO_INCREMENT , `title` VARCHAR(100) NULL , PRIMARY KEY (`id`)) ENGINE = InnoDB;
+ALTER TABLE `wards` ADD `created_at` TIMESTAMP NULL DEFAULT NULL AFTER `title`, ADD `updated_at` TIMESTAMP NULL DEFAULT NULL AFTER `created_at`;

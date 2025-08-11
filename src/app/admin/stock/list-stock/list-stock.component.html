@@ -1,0 +1,109 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Stock Management</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../']">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Stock Management</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="row listing-header">
+    <div class="col-lg-3 col-md-8 col-12 search-section">
+      <div class="input-group md-form form-sm form-2">
+        <input type="text" [(ngModel)]="searchTerm" id="searchTerm" class="form-control" placeholder="Search" aria-label="Search">
+        <div class="input-group-append"> <span class="input-group-text red lighten-3" (click)="listAllStock(0)"><i class="fas fa-search text-grey"
+        aria-hidden="true"></i></span> </div>
+      </div>
+    </div>
+    <div class="col-lg-9 col-md-4 col-12 actions">
+      <a [routerLink]="'./add'" class="btn btn-success"><i class=" fa fa-plus" *ngIf="authService.hasPermission('stock_management::add_stock')"></i> Add Stock</a>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table theme-table">
+      <thead>
+        <tr>
+          <th>Receipt #</th>
+          <th class="sm-show">Title</th>
+          <th>Purchase Date</th>
+          <th>Added By</th>
+          <th class="sm-show">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="stocks?.length;else emptyBlock">
+          <tr *ngFor="let stock of stocks">
+            <td>{{stock.receipt_no}}</td>
+            <td class="sm-show">
+			{{getTotalItems(stock.items)}} purchased from <b>{{stock.purchase_from}}</b> for &pound;{{stock.purchase_amt}}</td>
+            <td>{{stock.purchase_date | date:'mediumDate'}}</td>
+            <td><ng-container *ngIf="stock.user && stock.user.person">{{stock.user.person.first_name}} {{stock.user.person.last_name}}</ng-container></td>
+            <td class="sm-show">
+				<div class="dropdown">
+					<button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Actions</button>
+					<div class="dropdown-menu">
+						<a class="dropdown-item" href="javascript:void(0);" (click)="editStock(stock.id)" *ngIf="authService.hasPermission('stock_management::edit_stock')">Edit</a>
+						<a class="dropdown-item" href="javascript:void(0);" (click)="viewRecord(stock.id)" *ngIf="authService.hasPermission('stock_management::view_stock')">View</a>
+						<a class="dropdown-item" href="javascript:void(0);" (click)="printReceipt(stock.id)" *ngIf="authService.hasPermission('stock_management::print_stock')">Print Stock</a>
+						<a class="dropdown-item" href="javascript:void(0);" (click)="deleteStock(stock.id)" *ngIf="authService.hasPermission('stock_management::delete_stock')">Delete</a>
+					</div>
+				</div>
+			</td>
+          </tr>
+        </ng-container>
+        <ng-template #emptyBlock>
+          <tr>
+            <td colspan="5">No Record Found</td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table>
+    <p *ngIf="stocks?.length">Showing {{from_page}} to {{to_page}} of {{total_item}} entries</p>
+    <pagination [totalItems]="total_item" [maxSize]="7" [itemsPerPage]="item_per_page" (pageChanged)="setPage($event)"></pagination>
+  </div>
+</div>
+
+<div class="modal" id="ViewDetailModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">View Stock Details
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body modal-view" *ngIf="record_detail">
+        <div class="details">
+          <div class="group">
+            <div class="item"><span class="heading"> Purchase From: </span>{{record_detail.purchase_from}}</div>
+            <div class="item"><span class="heading"> Purchase Price:</span> {{record_detail.purchase_amt}}</div>
+            <div class="item full-width"><span class="heading"> Purchase Date:</span>{{record_detail.purchase_date | date}}</div>
+          </div>
+        </div>
+        <table class="table theme-table" *ngIf="record_detail.items">
+          <thead>
+            <tr>
+              <th class="sm-show">Item</th>
+              <th class="sm-show">Quantity</th>
+              <!-- <th class="sm-show">Expiry Date</th> -->
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngIf="record_detail.items.length>0;else emptyBlock">
+              <tr *ngFor="let item of record_detail.items let i = index">
+                <td class="sm-show">{{item.item_name}}</td>
+                <td class="sm-show">{{item.pivot.stock_quantity}}</td>
+                <!-- <td class="sm-show">{{item.pivot.expiry_date | date}}</td> -->
+              </tr>
+            </ng-container>
+            <ng-template #emptyBlock>
+              <tr>
+                <td colspan="3">No Record Found</td>
+              </tr>
+            </ng-template>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

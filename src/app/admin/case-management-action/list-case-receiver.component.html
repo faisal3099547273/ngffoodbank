@@ -1,0 +1,373 @@
+
+<div class="breadcrumb-section">
+    <div class="container">
+        <h4>Case Management Action</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a [routerLink]="['../../']">Home</a></li>
+                <li class="breadcrumb-item"><a (click)="_navigate('case-management')">Case Management</a></li>
+                <li class="breadcrumb-item" aria-current="page">Action</li>
+                <li class="breadcrumb-item active" aria-current="page">{{responseName.person.first_name}}  {{responseName.person.last_name}}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<div class="container main-container">
+    <!-- <form [formGroup]="actionReceiverForm">
+
+        <input type="hidden" name="caseMangement_id" id="caseMangement_id" formControlName="caseMangement_id">
+        <div class="form-group">
+            <div class="row">
+                <div class="col-10">            
+                    <input formControlName="description" class="form-control" name="description" id="description">
+                </div> -->
+                <div class="d-flex justify-content-end">
+                <button class="btn btn-primary" (click)="addAction()">Add Action</button>
+                </div>
+    <!-- </div>
+
+        </div>
+    </form> -->
+    <div class="table-responsive col-12-responsive">
+        <table class="table theme-table">
+            <thead>
+                <tr>
+                    <!-- <th class="sm-show">Receiver ID</th> -->
+                    <th class="sm-show">Date</th>
+                    <th class="sm-show" >Who</th>
+                    <th class="sm-show">Detail</th>
+                    <th class="sm-show">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngIf="receivers?.length > 0;else emptyBlock">
+                    <tr *ngFor="let receiver of receivers">
+                        <td class="sm-show">
+                            {{receiver.date | date:'mediumDate'}}
+                        </td>
+                        <td class="sm-show">{{receiver.person.title}} {{receiver.person.first_name}}
+                            {{receiver.person.last_name}}
+                        </td>
+                        <td class="sm-show">
+                            <div>Title: {{receiver.title }}</div>
+                           <div>Description: {{receiver.action  | slice:0:20 }}...</div>
+                           <div>Review Time Frame: {{receiver.review_month}} Month</div>
+
+                        </td>
+                        <td>
+                            <button class="btn btn-primary" data-toggle="tooltip" data-placement="top" title="View Receiver Detail" (click)="viewRecord(receiver.id,1)"><i class="bi bi-eye"></i></button>
+                            <button class="btn btn-success" data-toggle="tooltip" data-placement="top" title="Edit" (click)="editAction(receiver.id)"><i class="bi bi-pencil-square"></i></button>
+                            <!-- <button class="btn btn-danger" data-toggle="tooltip" data-placement="top" title="Delete" (click)="deleteReceiverCheckin(receiver.id)"><i class="bi bi-trash"></i></button> -->
+                       
+                        </td>
+                    </tr>
+                </ng-container>
+                <ng-template #emptyBlock>
+                    <tr>
+                        <td colspan="7">No Record Found</td>
+                    </tr>
+                </ng-template>
+            </tbody>
+        </table>
+        <p *ngIf="receivers.length">Showing {{from_page}} to {{to_page}} of {{total_item}} entries</p>
+        <pagination [totalItems]="total_item" [maxSize]="7" [itemsPerPage]="item_per_page"
+            (pageChanged)="setPage($event)"></pagination>
+      
+    </div>
+</div>
+<div class="modal" id="AddReceiverModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">Add Client
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-section">
+                    <form [formGroup]="addReceiverForm" (ngSubmit)="onSubmit(addReceiverForm)">
+                        <div class="form-group">
+                            <div class="form-check-inline">
+                                <label class="form-check-label">
+                                    <input type="radio" class="form-check-input" name="receiver_type"
+                                        formControlName="receiver_type" value="1" (change)="changeReferrerType(1)"
+                                        [checked]=true> Individual </label>
+                            </div>
+                            <div class="form-check-inline">
+                                <label class="form-check-label">
+                                    <input type="radio" class="form-check-input" name="receiver_type"
+                                        formControlName="receiver_type" value="2" (change)="changeReferrerType(2)">
+                                    Organisation </label>
+                            </div>
+                        </div>
+                        <div class="form-group individual-referrers">
+                            <label for="referrer_id">Select Referrer</label>
+                            <select2 name="referrer_id" [data]="referrers" [value]="startValue" ngDefaultControl
+                                formControlName="referrer_id"
+                                (valueChanged)="selectedValue($event, 'referrer_id', addReceiverForm)"></select2>
+                            <span class="error"
+                                *ngIf="!addReceiverForm.get('referrer_id').valid && addReceiverForm.get('referrer_id').touched">The
+                                referrer is required</span>
+                        </div>
+                        <div class="form-group company-referrers" style="display:none;">
+                            <label for="company_referrer_id">Select Referrer</label>
+                            <select2 name="company_referrer_id" [data]="companyReferrers" [value]="companyStartValue"
+                                ngDefaultControl formControlName="company_referrer_id"
+                                (valueChanged)="selectedValue($event, 'company_referrer_id', addReceiverForm)">
+                            </select2>
+                            <span class="error"
+                                *ngIf="!addReceiverForm.get('company_referrer_id').valid && addReceiverForm.get('company_referrer_id').touched">The
+                                referrer is required</span>
+                        </div>
+                        <div class="form-actions d-flex">
+                            <button type="button" class="btn btn-success" (click)="addReceiver(1)"
+                                [disabled]="!addReceiverForm.valid"> Proceed to add receiver</button>
+                            <button type="button" class="btn btn-success-invert" (click)="addReceiver(0)"
+                                [disabled]="addReceiverForm.valid"> Add Client without referrer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal" id="addActionModel">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">Add Action
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-section">
+                    <form [formGroup]="actionReceiverForm">
+
+                        <input type="hidden" name="caseMangement_id" id="caseMangement_id" formControlName="caseMangement_id">
+                        <div class="form-group">
+                            <div class="row mt-2">
+                                <div class="col-12">
+                                    <label for="">Title:</label> 
+                                    <input type="text" formControlName="title" class="form-control" name="title" id="title">
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-12">
+                                    <label for="">Review Time Frame (Month):</label> 
+                                    <input type="number" formControlName="review_month" class="form-control" name="review_month" id="review_month" [value]="review_date" (change)="reviewMonthCheck($event)">
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-12">   
+                                    <label for="">Description:</label>         
+                                    <textarea  formControlName="description" class="form-control" name="description" id="description" row="5"></textarea>
+                                </div>
+                               
+                    </div>
+                
+                        </div>
+                        <div class="d-flex justify-content-end">
+                                <button class="btn btn-primary" [disabled]="actionReceiverForm.invalid" (click)="onSubmitAction(actionReceiverForm,0)">Save</button>
+                        </div>
+                    </form>
+                  
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal" id="editActionModel">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">Update Action
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-section">
+                    <form [formGroup]="actionupdateReceiverForm" >
+
+                        <input type="hidden" name="action_caseMangement_id" id="action_caseMangement_id" formControlName="action_caseMangement_id">
+                        <div class="form-group">
+                            
+                            <div class="row mt-2">
+                                <div class="col-12">
+                                    <label for="">Title:</label> 
+                                    <input type="text" formControlName="action_title" class="form-control" name="action_title" id="action_title" [value]="actionTitle">
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-12">
+                                    <label for="">Review Time Frame (Month):</label> 
+                                    <input type="number" formControlName="action_review_month" class="form-control" name="action_review_month" id="action_review_month" [value]="review_date" (change)="reviewMonthCheck($event)" [value]="actionReviewMonth">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">   
+                                    <label for="">Description:</label>         
+                                    <textarea [value]="editactionValue" formControlName="action_description" class="form-control" name="action_description" id="action_description" row="5"></textarea>
+                                </div>
+                               
+                    </div>
+                
+                        </div>
+                        <div class="d-flex justify-content-end">
+                                <button class="btn btn-primary" [disabled]="actionupdateReceiverForm.invalid"  (click)="onUpdateAction(actionupdateReceiverForm,0)">Save</button>
+                        </div>
+                    </form>
+                  
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal" id="ViewDetailModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">View Action Details
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body modal-view" *ngIf="record_detail">
+                <div id="accordion" class="accordion md-accordion details">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong> Referral Information:</strong></span></div> 
+                        </div>
+                    </div>
+                </div>
+                <div class="details">
+                    <div class="group" *ngIf="record_detail.person">
+                        <div class="item"><span class="heading">Name: </span></div>
+                        <div class="item"><span class="heading"></span><span class="title-field-sec">{{record_detail.person.title}} </span>{{record_detail.person.first_name}} {{record_detail.person.last_name}}</div>
+                        
+                        <div class="item"><span class="heading">Email: </span></div>
+                        <div class="item"><span class="heading"></span><span class="email-field-sec">{{record_detail.person.email}} </span></div>
+
+                        <div class="item"><span class="heading">phone: </span></div>
+                        <div class="item"><span class="heading"></span><span class="phone-field-sec">{{record_detail.person.phone}} </span></div>
+
+                        <div class="item"><span class="heading">Address: </span></div>
+                        <div class="item"><span class="heading"></span><span class="address-field-sec">{{record_detail.person.line1}}  {{record_detail.person.line2}} </span></div>
+                        
+                        
+                    </div>
+                
+                </div>
+                <div id="accordion" class="accordion md-accordion details">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong>Receiver Information:</strong></span></div> 
+                        </div>
+                    </div>
+                </div>
+                <div class="details">
+                    <div class="group" *ngIf="record_detail.casemangement">
+                        <div class="item"><span class="heading">Name: </span></div>
+                        <div class="item"><span class="heading"></span><span class="title-field-sec">{{record_detail.casemangement.person.title}} </span>{{record_detail.casemangement.person.first_name}} {{record_detail.casemangement.person.last_name}}</div>
+                        
+                        <div class="item"><span class="heading">Email: </span></div>
+                        <div class="item"><span class="heading"></span><span class="email-field-sec">{{record_detail.casemangement.person.email}} </span></div>
+
+                        <div class="item"><span class="heading">phone: </span></div>
+                        <div class="item"><span class="heading"></span><span class="phone-field-sec">{{record_detail.casemangement.person.phone}} </span></div>
+
+                        <div class="item"><span class="heading">Address: </span></div>
+                        <div class="item"><span class="heading"></span><span class="address-field-sec">{{record_detail.casemangement.person.line1}}  {{record_detail.casemangement.person.line2}} </span></div>
+                        
+                        
+                    </div>
+                
+                </div>
+
+                <div id="accordion" class="accordion md-accordion details">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <div class="col-12"><span class="heading"><strong>Case Detail:</strong></span></div> 
+                        </div>
+                    </div>
+                </div>
+                <div class="details">
+                    <div class="group" *ngIf="record_detail">
+                        <div class="item"><span class="heading">Date: </span></div>
+                        <div class="item"><span class="heading"></span><span class="date-field-sec">{{record_detail.date | date:'mediumDate'}} </span></div>
+                    </div>
+                    
+                </div>
+                <div id="accordion" class="accordion md-accordion details">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+
+                            <span class="heading mb-0"><strong>Description:</strong>  </span>
+                        </div>
+                        
+                        <div class="card-body">
+                           
+                                <p>
+                                    {{record_detail.action}}
+                                </p>
+                           
+                        </div>
+                    </div>
+                </div>
+
+             
+              
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- <div class="modal" id="ReferralHistoryModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">Referral History
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body" style="padding:0;">
+                <div class="">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Referrer</th>
+                                <th>Service Date</th>
+                                <th>Support Reason</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ng-container *ngIf="record_detail.referrers?.length;else emptyRBlock">
+                                <tr *ngFor="let row of record_detail.referrers let i = index"
+                                    class="{{row.pivot.admin_approval == 0 ? 'highlite' : ''}}">
+                                    <td>{{row.person.first_name}} {{row.person.last_name}}</td>
+                                    <td>{{row.pivot.service_start_time | date:'mediumDate'}} -
+                                        {{row.pivot.service_end_time | date:'mediumDate'}}</td>
+                                    <td>{{row.pivot.referral_reason}}</td>
+                                    <td>
+                                        <ng-container
+                                            *ngIf="row.pivot.status == 0 && row.pivot.admin_approval == 1 && row.pivot.service_end_time < today;else inCompleteBlock">
+                                            <span class="btn-sm btn-success">Completed</span>
+                                        </ng-container>
+                                        <ng-template #inCompleteBlock><select name="status" class="form-control sm"
+                                                (change)="changeReferralStatus(row.pivot.id, row.pivot.referrer_id, row.pivot.receiver_id, $event);"
+                                                [value]='row.pivot.status'>
+                                                <option value="0">Inactive</option>
+                                                <option value="1">Active</option>
+                                            </select></ng-template>
+                                    </td>
+                                </tr>
+                            </ng-container>
+                            <ng-template #emptyRBlock>
+                                <tr>
+                                    <td colspan="5">No Record Found</td>
+                                </tr>
+                            </ng-template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> -->

@@ -1,0 +1,23 @@
+<div class="top-header">
+  <div class="row">
+    <div class="col-lg-2 col-md-7 brand-section col-6">
+      <div class="middle-align"> <a class="navbar-brand child" (click)="_navigate()">
+		<ng-container *ngIf="logo_src != ''; else emptyLogoBlock">
+		<img src="{{logo_src}}" class="img-fluid">
+	  </ng-container>
+	  <ng-template #emptyLogoBlock>
+		{{company_name}}
+	  </ng-template>
+	</a> </div>
+    </div>
+    <div class="col-lg-2 user-actions col-md-3 col-4">
+      <ul class="nav-right">
+        <li class="nav-item dropdown user-dropdown"> <a class="dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <img src="assets/images/user.png" alt="User">Hello {{username}}</a>
+          <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown"> <a class="dropdown-item"  (click)="_navigate('profile/change-password')">Change Password</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" (click)="logout()">Logout</a> </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

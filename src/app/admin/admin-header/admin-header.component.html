@@ -1,0 +1,74 @@
+
+
+<style>
+    .sherbourne-logo {
+        border: 1px solid #ddd;
+        box-shadow: 5px 5px 9px 2px #0c558a;
+        background: #0c558a;
+        mask-image: revert-layer;
+        border-radius: 20px 5px;
+        padding: 2px;
+    }
+</style>
+
+
+<div class="top-header">
+  <div class="row">
+	<ng-container *ngIf="router.url == '/admin';else notAdminBlock">
+		<div class="col-lg-2 col-md-4 brand-section big">
+		  <div class="middle-align"> <a class="navbar-brand child" (click)="_navigate()">
+		  <ng-container *ngIf="logo_src != ''; else emptyLogoBlock">
+			<img class="sherbourne-logo" src="{{logo_src}}" class="img-fluid">
+		  </ng-container>
+		  <ng-template #emptyLogoBlock>
+			{{company_name}}
+		  </ng-template>
+		  </a> 
+		  </div>
+		</div>
+	</ng-container>
+	  <ng-template #notAdminBlock>
+		<div class="col-lg-2 col-md-7 brand-section col-7">
+		  <div class="middle-align"> <a class="navbar-brand child" (click)="_navigate()">
+		  <ng-container *ngIf="logo_src != ''; else emptyLogoBlock">
+			<img src="{{logo_src}}" class="img-fluid">
+		  </ng-container>
+		  <ng-template #emptyLogoBlock>
+			{{company_name}}
+		  </ng-template>
+		  </a> 
+		  </div>
+		</div>
+	  </ng-template>
+	  
+    <div class="col-lg-7 col-md-2 main-nav col-2" *ngIf="router.url != '/admin'">
+      <app-admin-navigation></app-admin-navigation>
+    </div>
+    <div class="col-lg-2 user-actions col-md-3 col-4 desktop-only">
+      <ul class="nav-right">
+        <li class="nav-item dropdown user-dropdown"> <a class="dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <img src="assets/images/user.png" alt="User">Hello {{username}}</a>
+          <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown"> <a class="dropdown-item"  (click)="_navigate('users/profile/change-password')">Change Password</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" (click)="logout()">Logout</a> </div>
+        </li>
+      </ul>
+    </div>
+    <div class="col-lg-1 notifications col-md-3 col-4" *ngIf="authService.hasPermission('notifications')">
+      <ul class="nav-right">
+        <li class="nav-item dropdown user-dropdown"> <a class="dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="fa fa-bell"><span *ngIf="notificationsService.notifications_count > 0"> <ng-container *ngIf="notificationsService.notifications_count < 100;else notifCountBlock">{{notificationsService.notifications_count}}</ng-container> <ng-template #notifCountBlock><font class="small">99+</font></ng-template></span></i><span> Notifications</span></a>
+          <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown"> 
+			<div class="items">
+			  <ng-container *ngIf="notifications && notifications.length > 0;else emptyBlock">
+				<a class="dropdown-item" *ngFor="let notification of notifications" (click)="updateStatus(notification)" [innerHTML]="notification.title"></a>
+			</ng-container>
+			<ng-template #emptyBlock>
+			  <div class="empty">No new notifications found</div>
+			</ng-template>
+			</div>
+		 <a class="view-all" (click)="_navigate('notifications')">View All</a>
+		  </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

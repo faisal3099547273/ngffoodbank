@@ -1,0 +1,89 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>All Notifications</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../']">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Notifications</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="row listing-header">
+    <div class="col-lg-3 col-md-8 col-12 search-section">
+      <div class="input-group md-form form-sm form-2">
+        <input type="text" [(ngModel)]="searchTerm" id="searchTerm" class="form-control" placeholder="Search" aria-label="Search">
+        <div class="input-group-append">
+          <span class="input-group-text red lighten-3" (click)="listAllNotifications(0)"><i class="fas fa-search text-grey"
+        aria-hidden="true"></i></span>
+        </div>
+
+          
+      </div>
+    </div>
+    <div class="col-lg-9 col-md-4 col-12 actions" >
+            <button type="button" class="btn btn-danger btn-sm" (click)="deleteSelected()" [disabled]="!anySelected()">Delete Selected</button>
+        </div>
+  </div>
+  <div class="table-responsive">
+    <!-- <table class="table theme-table">
+      <thead>
+        <tr>
+			<th class="sm-show">Notification</th>
+			<th>Dated</th>
+			<th class="sm-show">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="notifications.length > 0;else emptyBlock">
+          <tr *ngFor="let notification of notifications" class="notification{{notification.status}}">
+				<td class="sm-show" [innerHTML]="notification.title"></td>
+				<td>{{notification.created_at | date:'medium'}}</td>
+				<td class="sm-show">
+					<button type="button" title="View Notification"(click)="viewNotification(notification)" class="btn btn-sm btn-success"><i class="fa fa-eye"></i></button>
+				</td>
+          </tr>
+        </ng-container>
+        <ng-template #emptyBlock>
+          <tr>
+            <td colspan="3">No Record Found</td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table> -->
+    <table class="table theme-table">
+  <thead>
+    <tr>
+      <th>
+        <input type="checkbox" [(ngModel)]="masterSelected" (change)="selectAll()" />
+      </th>
+      <th class="sm-show">Notification</th>
+      <th>Dated</th>
+      <th class="sm-show">Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <ng-container *ngIf="notifications.length > 0; else emptyBlock">
+      <tr *ngFor="let notification of notifications" class="notification{{notification.status}}">
+        <td>
+          <input type="checkbox" [(ngModel)]="notification.selected" (change)="checkIfAllSelected()" />
+        </td>
+        <td class="sm-show" [innerHTML]="notification.title"></td>
+        <td>{{ notification.created_at | date: 'medium' }}</td>
+        <td class="sm-show">
+          <button type="button" title="View Notification" (click)="viewNotification(notification)" class="btn btn-sm btn-success"><i class="fa fa-eye"></i></button>
+          <button type="button" title="Delete Notification" (click)="deleteNotification(notification.id)" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
+        </td>
+      </tr>
+    </ng-container>
+    <ng-template #emptyBlock>
+      <tr>
+        <td colspan="4">No Record Found</td>
+      </tr>
+    </ng-template>
+  </tbody>
+</table>
+    <pagination [totalItems]="total_item" [maxSize]="7" [itemsPerPage]="item_per_page" (pageChanged)="setPage($event)"></pagination>
+  </div>
+</div>

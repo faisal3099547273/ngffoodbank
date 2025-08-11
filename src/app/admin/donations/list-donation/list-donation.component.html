@@ -1,0 +1,160 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Donation Management <small>(Incoming)</small></h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../']">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Donation Management <small>(Incoming)</small></li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="row listing-header">
+    <div class="col-lg-3 col-md-8 col-12 search-section">
+      <div class="input-group md-form form-sm form-2">
+        <input type="text" [(ngModel)]="searchTerm" id="searchTerm" class="barcode-input form-control"
+          placeholder="Search" aria-label="Search">
+        <div class="input-group-append"> <span class="input-group-text red lighten-3" (click)="listAllDonation(0)"><i
+              class="fas fa-search text-grey" aria-hidden="true"></i></span> </div>
+      </div>
+    </div>
+    <div class="col-lg-9 col-md-4 col-12 actions">
+      <button type="button" class="btn btn-success" data-toggle="modal" data-target="#AddDonationModal"><i
+          class=" fa fa-plus" *ngIf="authService.hasPermission('donation_management::add_donation')"></i> Add New
+        Donation</button>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table theme-table">
+      <thead>
+        <tr>
+          <th>Receipt#</th>
+          <th class="sm-show">Title</th>
+          <th>Date</th>
+          <th class="sm-show">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="donations.length;else emptyBlock">
+          <tr *ngFor="let donation of donations">
+            <td>{{donation.receipt_no}}</td>
+            <td class="sm-show">
+              <ng-container *ngIf="donation.type == 2;else goodsBlock">&pound;{{donation.amount}}</ng-container>
+              <ng-template #goodsBlock>{{donation.items_count}} item{{donation.items_count > 1 ? 's' :
+                ''}}</ng-template> donated by
+              <ng-container
+                *ngIf="donation.donor?.entity_type && donation.donor.entity_type == 'company';else notCompanyBlock">
+                {{donation.donor.organization}}</ng-container>
+              <ng-template #notCompanyBlock> {{donation.donor.person.first_name}} {{donation.donor.person.last_name}}
+              </ng-template>
+            </td>
+            <td>{{donation.donated_at | date:'dd/MM/yyyy h:m:s aaaa'}}</td>
+            <td class="sm-show">
+              <div class="dropdown">
+                <button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown"
+                  aria-haspopup="true" aria-expanded="false">Actions</button>
+                <div class="dropdown-menu">
+                  <a class="dropdown-item" href="javascript:void(0);" (click)="editDonation(donation.id)"
+                    *ngIf="authService.hasPermission('donation_management::edit_donation')">Edit</a>
+                  <a class="dropdown-item" href="javascript:void(0);" (click)="viewRecord(donation.id)"
+                    *ngIf="authService.hasPermission('donation_management::view_donation')">View</a>
+                  <a class="dropdown-item" href="javascript:void(0);" (click)="printReceipt(donation.id)"
+                    *ngIf="authService.hasPermission('donation_management::print_donation')">Print Invoice</a>
+                  <a class="dropdown-item" href="javascript:void(0);" (click)="deleteDonation(donation.id)"
+                    *ngIf="authService.hasPermission('donation_management::delete_donation')">Delete</a>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+        <ng-template #emptyBlock>
+          <tr>
+            <td colspan="4">No Record Found</td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table>
+    <p *ngIf="donations.length">Showing {{from_page}} to {{to_page}} of {{total_item}} entries</p>
+    <pagination [totalItems]="total_item" [maxSize]="7" [itemsPerPage]="item_per_page" (pageChanged)="setPage($event)">
+    </pagination>
+  </div>
+</div>
+<div class="modal" id="AddDonationModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">Add Donation
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-section">
+          <form [formGroup]="addDonationForm" (ngSubmit)="onSubmit(addDonationForm)">
+            <div class="form-group">
+              <label for="donor_id">Select Donor</label>
+              <select2 name="donor_id" [data]="donors" [value]="startValue" ngDefaultControl formControlName="donor_id"
+                (valueChanged)="selectedValue($event, 'donor_id', addDonationForm)"></select2>
+              <span class="error"
+                *ngIf="!addDonationForm.get('donor_id').valid && addDonationForm.get('donor_id').touched">The donor is
+                required</span>
+            </div>
+            <div class="form-actions d-flex">
+              <button type="button" class="btn btn-success" [disabled]="!addDonationForm.valid" (click)="addDonation()">
+                Proceed to donation</button>
+              <button type="button" class="btn btn-success-invert" data-dismiss="modal" [routerLink]="'../donors/add'"
+                [disabled]="addDonationForm.valid"> Add New donor</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="ViewDetailModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">View Donation Details
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body modal-view" *ngIf="record_detail">
+        <div class="details">
+          <div class="group" *ngIf="record_detail.donor && record_detail.donor.person">
+            <div class="item"><span class="heading"> Donor: </span>{{record_detail.donor.person.first_name}}
+              {{record_detail.donor.person.last_name}}</div>
+            <div class="item" *ngIf="record_detail.donor.organization != ''"><span class="heading"> Donor
+                Organisation:</span> {{record_detail.donor.organization}}</div>
+            <div class="item full-width" *ngIf="record_detail.donor && record_detail.donor.person"><span
+                class="heading"> Donor Address:</span>{{record_detail.donor.person.line1}}
+              {{record_detail.donor.person.line2}}, {{record_detail.donor.person.city}} -
+              {{record_detail.donor.person.postcode}}</div>
+          </div>
+          <div class="group" *ngIf="record_detail.type == 2">
+            <div class="item"><span class="heading"> Amount Donated:</span> &pound;{{record_detail.amount}}</div>
+          </div>
+        </div>
+        <table class="table theme-table" *ngIf="record_detail.items && record_detail.type == 1">
+          <thead>
+            <tr>
+              <th class="sm-show">Item</th>
+              <th class="sm-show">Quantity</th>
+              <!-- <th class="sm-show">Expiry Date</th> -->
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngIf="record_detail.items.length>0;else emptyBlock">
+              <tr *ngFor="let item of record_detail.items let i = index">
+                <td class="sm-show">{{item.item_name}}</td>
+                <td class="sm-show">{{item.pivot.stock_quantity}}</td>
+                <!-- <td class="sm-show">{{item.pivot.expiry_date | date}}</td> -->
+              </tr>
+            </ng-container>
+            <ng-template #emptyBlock>
+              <tr>
+                <td colspan="3">No Record Found</td>
+              </tr>
+            </ng-template>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

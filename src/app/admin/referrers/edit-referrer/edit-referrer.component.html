@@ -1,0 +1,65 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Referrer Management</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../../../']">Home</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['../../']">Referrer Management</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Update Referrer</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <div class="form-section">
+    <form [formGroup]="editReferrerForm" (ngSubmit)="onSubmit(editReferrerForm)">
+      <div class="form-group">
+        <label for="firstName">First name<span>*</span></label>
+        <input formControlName="first_name" type="text" id="first_name" class="form-control" autofocus>
+        <span *ngIf="!fbc.first_name.valid && fbc.first_name.touched">The First name field is required.</span>
+      </div>
+      <div class="form-group">
+        <label for="lastName">Last name<span>*</span></label>
+        <input formControlName="last_name" type="text" id="last_name" class="form-control">
+        <span *ngIf="!fbc.last_name.valid && fbc.last_name.touched">The Last name field is required.</span>
+      </div>
+      <div class="form-group">
+        <label for="organization">Organisation Name<span>*</span></label>
+        <input formControlName="organization" type="text" id="organization" class="form-control">
+        <span *ngIf="!fbc.organization.valid && fbc.organization.touched">The Organisation name field is required.</span>
+      </div>
+      <div class="form-group">
+        <label for="organization_type">Organisation Type<span>*</span></label>
+        <select formControlName="organization_type" id="organization_type" class="form-control">
+          <option value=""></option>
+          <option value="Statutory">Statutory</option>
+          <option value="Voluntary/Community">A Voluntary/Community Organisation</option>
+        </select>
+        <span *ngIf="!fbc.organization_type.valid && fbc.organization_type.touched">The Organisation type field is required.</span>
+      </div>
+      <div class="form-group">
+        <label for="company_referrer">Company Referrer<span>*</span></label>
+        <select formControlName="company_referrer" id="company_referrer" class="form-control">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+        <span *ngIf="!fbc.company_referrer.valid && fbc.company_referrer.touched">The OCompany Referrer field is required.</span>
+      </div>
+      <div class="form-group">
+        <label for="phone">Contact Number<span>*</span></label>
+        <input formControlName="phone" type="text" id="phone" class="form-control">
+        <span *ngIf="fbc.phone.errors?.required && fbc.phone.touched">The Contact number field is required.</span>
+		<span *ngIf="fbc.phone.errors?.InvalidTelephone">Please enter a valid contact number.</span>
+      </div>
+      <div class="form-group">
+        <label for="inputEmail">Email address<span>*</span></label>
+        <input formControlName="email" type="email" id="inputEmail" class="form-control">
+        <span *ngIf="fbc.email.errors?.required && fbc.email.touched">The Email field is required.</span>
+		<span *ngIf="fbc.email.errors?.email">Please enter a valid email address.</span>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success w-100" [disabled]="editReferrerForm.invalid"> Update Referrer</button>
+      </div>
+    </form>
+  </div>
+</div>

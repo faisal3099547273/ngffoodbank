@@ -1,0 +1,95 @@
+<div class="breadcrumb-section">
+  <div class="container">
+    <h4>Parcel Management</h4>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a [routerLink]="['../../../']">Home</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="['../../']">Parcel Management</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Update Parcel</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<div class="container main-container">
+  <form [formGroup]="parcelForm">
+    <div class="card card-detail mb20">
+      <div class="card-header"> Parcel Title </div>
+      <div class="card-body">
+        <div class="row form-group mb0">
+          <div class="col-md-6">
+            <input formControlName="title" type="text" id="title" class="form-control">
+            <div class="form-control-feedback"> <span class="error" *ngIf="!parcelForm.get('title').valid && parcelForm.get('title').touched">The Title field is required.</span> </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+  <div class="row">
+	<div class="col-lg-5 col-md-6 col-12">
+	  <div class="form-section form-section-sm">
+        <button (click)="resetAllItemForms()" type="button" class="btn btn-success btn-sm btn-right" data-toggle="modal" data-target="#AddItemModal"> Add New Item</button>
+      <form [formGroup]="addParcelItemForm" (ngSubmit)="onSubmit(addParcelItemForm)">
+        <input type="hidden" formControlName="item_index" id="item_index">
+        <div class="row">
+          <div class="col-md-12 form-group">
+            <label for="barcode">Barcode</label>
+            <input formControlName="barcode" (change)="loadItemDetails($event, 'barcode')" type="text" class="barcode-input form-control" autofocus>
+          </div>
+          <div class="col-md-12 form-group">
+            <label for="id">Item</label>
+            <div class="input-group">
+              <select2 name="id" [data]="items" [value]="startValueItem" ngDefaultControl formControlName="id" (valueChanged)="ItemselectedValue($event, 'id', addParcelItemForm);"></select2>
+              <div class="input-group-append">
+                <button type="button" id="DetailBtn" [disabled]="fbc.id.errors?.required" (click)="ViewItemDetail()" title="View Details" class="btn btn-success" data-toggle="modal" data-target="#AddItemModal" tabindex="-1"><i class="fa fa-clipboard-list"></i></button>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-12 form-group">
+            <label for="quantity">Quantity</label>
+            <input formControlName="quantity" type="number" id="quantity" class="form-control" value="1" required="required">
+            <div class="form-control-feedback"> <span *ngIf="fbc.quantity.errors?.required && fbc.quantity.touched">The quantity field is required.</span> <span *ngIf="fbc.quantity.errors?.min && fbc.quantity.touched">The stock quantity field should be greater than 0.</span> </div>
+          </div>
+          <div class="form-actions col-md-12">
+            <button (click)="resetAllItemForms()" type="button" class="btn btn-success-invert"> Reset</button>
+            <button (click)="addParcelItem()" id="SubmitBtn" type="button" class="btn btn-success enter-btn" [disabled]="addParcelItemForm.invalid"> Add Item</button>
+          </div>
+        </div>
+      </form>
+    </div>
+</div>
+	<div class="col-lg-7 col-md-6 col-12">
+		<div class="table-responsive table-white">
+    <table class="table theme-table" id="abc">
+      <thead>
+        <tr>
+          <th class="sm-show">Barcode</th>
+          <th>Item</th>
+          <th>Qty</th>
+          <th class="sm-show">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="parcel_items.length>0;else emptyBlock">
+          <tr *ngFor="let item of parcel_items let i = index" class="item-{{item.id}}">
+            <td>{{item.barcode}}</td>
+            <td>{{item.item_name}}</td>
+            <td>{{item.pivot.quantity}}</td>
+            <td class="sm-show"><button type="button" (click)="editParcelItem(i)" title="Edit" class="btn btn-sm btn-success"><i class="fa fa-pencil-alt"></i></button>
+              <button type="button" (click)="DeleteParcelItem(i)" title="Delete" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button></td>
+          </tr>
+        </ng-container>
+        <ng-template #emptyBlock>
+          <tr>
+            <td colspan="4">No Record Found</td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table>
+  </div>
+  <div class="form-actions text-right">
+    <button type="submit" class="btn btn-success btn-expand" (click)="editParcel()" [disabled]="parcel_items.length<=0 || parcelForm.invalid"> Save</button>
+  </div>
+	</div>
+  </div>
+</div>
+<app-add-item [startValueCategory]="startValueCategory" [itemdata]="itemdata" [resetItemdata]="resetItemdata" (childOutput)="processParent($event)"></app-add-item>

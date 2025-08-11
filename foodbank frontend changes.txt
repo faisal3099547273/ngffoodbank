@@ -1,0 +1,45 @@
+Creating Build To Upload Changes On Serve:
+******************************************
+Step 1- Update your Environment URLs according to server where you want to deploy the code. To do this open "enviroment.ts" Location "Your-local-server-address/foodbank/src/environments/enviroment.ts" comment or remove your local Path URLs and add live server URLs
+-------
+
+For Example In my case:
+Local Paths are:
+  //base_url: 'http://localhost:8000',
+  //api_base_url: 'http://localhost:8000/api/v1/',
+  //assets_base_url: 'http://localhost:8000/server/',
+
+You want to upload code on trial:
+  base_url: 'https://trial.foodbanksuk.org/',
+  api_base_url: 'https://trial.foodbanksuk.org/server/api/v1/',
+  assets_base_url: 'https://trial.foodbanksuk.org/server/',
+
+
+Step 2- If the code changs done inside the "src" directory then we have to create build before uploading any change to live. To create the build open your project directory in terminal/command-promt and run following command:
+-------
+          ng build
+
+it will take arround 2 to 5 minutes and build will be ready. A new directory named "dist" will be created inside your project root directory.
+
+Step 3- Go to dist/foodbank directory and create a zip file of all the files and directories present in side dist/foodbank directory.
+-------
+
+Step 4- Precautionary Measure:  It will be good if you take a backup of files before uploading your build but its not necessory.
+-------
+
+Step 5- Go to live prject root on your live server where you want to upload the code. Remove all files and directories except "server directory","htaccess file", and any "backup" directory.
+-------
+
+Step 6- Extract your build zip file in root directory of your project on live server.
+-------
+
+Extras:
+-------
+To Run Foodbank on Local:
+1- Run angular using "ng serve" command inside your project root directory.
+2- Run laravel using "php -S localhost:8000 -t public" command inside server directory of your project
+
+
+set NODE_OPTIONS=--openssl-legacy-provider
+task delivery method pickup
+Node 14.20.2 required for foodbank
